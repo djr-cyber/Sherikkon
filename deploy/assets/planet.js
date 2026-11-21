@@ -3,8 +3,8 @@
    seen faintly through the near one, a blue rim and an ember atmosphere) travelling on a thin tilted orbit,
    with a few faint stars far behind. One WebGL shader draws it all, no library.
    Everything is driven by the scroll alone, with a heavy, capped follow; no frame is drawn while the page is still.
-   Through the page it is quiet so the copy leads. In the finale it comes to the middle, the orbit gathers into a
-   tilted ring around it, everything brightens, and the SHERIKKON consulting mark rises. */
+   Through the page it is quiet so the copy leads. In the finale the orbit fades away, the planet leaves it for the
+   middle of the screen, brightens and settles under the SHERIKKON consulting mark as it rises. */
 
 const VS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.0,1.0);}';
 const FS = `precision highp float;
@@ -12,7 +12,7 @@ uniform vec2 uRes; uniform float uDpr; uniform vec2 uC; uniform float uR;
 uniform float uYaw; uniform float uTilt; uniform float uRoll;
 uniform float uDim; uniform float uGrid; uniform float uGlow; uniform float uHasTex;
 uniform sampler2D uTex;
-uniform vec2 uO; uniform vec2 uAB; uniform float uOTilt; uniform float uOrbitI; uniform float uPhase;
+uniform vec2 uO; uniform vec2 uAB; uniform float uOTilt; uniform float uOrbitI;
 uniform float uStarY; uniform float uStarCell; uniform float uStarI;
 const float PI = 3.14159265;
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
@@ -53,17 +53,21 @@ vec3 stars(vec2 frag){
 }
 void main(){
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
-  // the orbit: a tilted ellipse, its approximate distance in CSS pixels; y points down, so its lower half is the near side
+  // the orbit: a still, tilted ellipse; y points down, so its lower half is the near side.
+  // The distance to it is found by walking to the nearest point on the curve, so the line is one even width all round
   vec2 o = frag - uO;
   float co = cos(-uOTilt), so = sin(-uOTilt);
   o = vec2(co * o.x - so * o.y, so * o.x + co * o.y);
-  float k0 = length(o / uAB), k1 = length(o / (uAB * uAB));
-  float od = k1 > 0.0 ? k0 * (k0 - 1.0) / k1 : 1e4;
-  float phi = atan(o.y / uAB.y, o.x / uAB.x);
-  float line = exp(-pow(od / 0.85, 2.0)) + exp(-abs(od) / 9.0) * 0.2;
-  float dots = pow(0.5 + 0.5 * cos(phi * 26.0 - uPhase), 70.0) * exp(-pow(od / 2.3, 2.0)) * 1.8;   // points of light, moved by the scroll
+  float phi = atan(o.y * uAB.x, o.x * uAB.y);
+  for (int i = 0; i < 4; i++) {
+    vec2 e = vec2(uAB.x * cos(phi), uAB.y * sin(phi));
+    vec2 tg = vec2(-uAB.x * sin(phi), uAB.y * cos(phi));
+    phi += dot(o - e, tg) / dot(tg, tg);
+  }
+  float od = length(o - vec2(uAB.x * cos(phi), uAB.y * sin(phi)));
+  float line = exp(-pow(od / 0.85, 2.0)) + exp(-od / 9.0) * 0.2;
   vec3 ocol = mix(vec3(1.0, 0.56, 0.18), vec3(0.24, 0.6, 1.0), smoothstep(-0.9, 0.9, cos(phi + 0.6)));
-  vec3 orbit = ocol * (line + dots) * uOrbitI;
+  vec3 orbit = ocol * line * uOrbitI;
   float farSide = 1.0 - smoothstep(-0.18, 0.18, sin(phi));       // 1 on the far (upper) half
   vec3 back = orbit * farSide * 0.42, front = orbit * (1.0 - farSide);
 
@@ -117,7 +121,7 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
   ['uRes', 'uDpr', 'uC', 'uR', 'uYaw', 'uTilt', 'uRoll', 'uDim', 'uGrid', 'uGlow', 'uHasTex', 'uTex',
-   'uO', 'uAB', 'uOTilt', 'uOrbitI', 'uPhase', 'uStarY', 'uStarCell', 'uStarI'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+   'uO', 'uAB', 'uOTilt', 'uOrbitI', 'uStarY', 'uStarCell', 'uStarI'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.uTex, 0);
   gl.uniform1f(U.uHasTex, 0);
 
@@ -167,7 +171,7 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
     const still = reduceQuery.matches;
     const q = still ? 0.3 : p;
     // the finale: a long stage with a sticky screen. The planet comes to the middle, grows and brightens over the
-    // first 60% of it on an ease-in-out curve, the orbit gathers into a ring around it, and the mark rises last
+    // first 60% of it on an ease-in-out curve while the orbit fades away, and the mark rises last
     const fr = finale ? finale.getBoundingClientRect() : null;
     const fp = fr && fr.height ? clamp((H - fr.top) / fr.height, 0, 1) : smooth(q, 0.85, 1);
     const end = still ? 0 : easeIO(clamp(fp / 0.6, 0, 1));
@@ -195,13 +199,10 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
     const lr = logo ? logo.getBoundingClientRect() : null;
     const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
     const cx = mix(onX, W / 2, end), cy = mix(onY, ly, end);
-    // the orbit gathers into a tilted ring around the planet, like Saturn's, centred on it
-    const Ox = mix(O0.x, cx, end), Oy = mix(O0.y, cy, end);
-    const a = mix(a0, R * (narrow ? 1.3 : 1.85), end), b = mix(b0, R * (narrow ? 0.34 : 0.42), end);   // on a phone the ring stays on screen
-    const oTilt = mix(oTilt0, -16 * DEG, end);
-    // light: quiet through the page so the copy leads, full in the finale
+    // light: quiet through the page so the copy leads, full in the finale.
+    // The orbit itself never moves; as the planet leaves it for the mark it simply fades away
     const dim = mix((narrow ? 0.26 : 0.32) * (0.82 + 0.18 * (depth + 1) / 2), 1, end);
-    const orbitI = mix(narrow ? 0.16 : 0.22, 1, end);
+    const orbitI = (narrow ? 0.16 : 0.22) * (1 - end);
     const y = q * maxScroll();
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uDpr, dpr);
@@ -213,11 +214,10 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
     gl.uniform1f(U.uDim, dim);
     gl.uniform1f(U.uGrid, mix(0.7, 1, end));
     gl.uniform1f(U.uGlow, mix(0.45, 1, end));
-    gl.uniform2f(U.uO, Ox, Oy);
-    gl.uniform2f(U.uAB, a, b);
-    gl.uniform1f(U.uOTilt, oTilt);
+    gl.uniform2f(U.uO, O0.x, O0.y);
+    gl.uniform2f(U.uAB, a0, b0);
+    gl.uniform1f(U.uOTilt, oTilt0);
     gl.uniform1f(U.uOrbitI, orbitI);
-    gl.uniform1f(U.uPhase, t * 60);                                  // the points of light travel only with the scroll
     gl.uniform1f(U.uStarY, y * 0.04);                                // a slow parallax, far behind
     gl.uniform1f(U.uStarCell, narrow ? 150 : 110);                   // fewer stars on a phone
     gl.uniform1f(U.uStarI, mix(0.55, 0.85, end));
