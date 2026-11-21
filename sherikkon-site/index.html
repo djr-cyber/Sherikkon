@@ -159,16 +159,6 @@ button{font:inherit;color:inherit}
 /* ---------- hero ---------- */
 .hero{position:relative;height:100vh;height:100svh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-/* hero: panes of glass in 3D. The container gives them one shared perspective */
-.hpanes{position:absolute;inset:0;pointer-events:none;perspective:1400px;perspective-origin:60% 45%}
-.hpane.glass{-webkit-backdrop-filter:none;backdrop-filter:none;position:absolute;left:0;top:0;border-radius:clamp(22px,2.4vw,34px);opacity:0;visibility:hidden;transform-origin:50% 50%;will-change:transform,opacity;backface-visibility:hidden}
-.hpane.glass:not(.tint-b):not(.tint-o){background:linear-gradient(155deg,rgba(255,255,255,.56) 0%,rgba(255,255,255,.30) 58%,rgba(255,255,255,.44) 100%)}
-.hpane.tint-b{background:linear-gradient(150deg,rgba(120,178,218,.50) 0%,rgba(9,84,134,.20) 60%,rgba(255,255,255,.22) 100%)}
-.hpane.tint-o{background:linear-gradient(150deg,rgba(255,206,160,.55) 0%,rgba(246,136,43,.22) 60%,rgba(255,255,255,.22) 100%)}
-/* light caught on the glass: a still highlight that only brightens and fades (opacity), so nothing is re-clipped per frame */
-.hpane>.sheen{position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;opacity:0;will-change:opacity;background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.5) 46%,rgba(255,255,255,.12) 56%,rgba(255,255,255,0) 70%)}
-.hpane-logo{position:absolute!important;left:50%;top:50%;width:62%;opacity:0;transform:translate(-50%,-50%)}
-.hpane-logo svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px rgba(11,43,69,.28))}
 /* the two texts sit apart: the first top-left, the second bottom-right; both drift with the scroll */
 .band.b1{top:clamp(120px,21vh,220px);left:50%;right:auto;width:min(1280px,92vw);transform:translateX(-50%);text-align:center}
 .band.b1 .bt{font-size:clamp(40px,5vw,84px)}
@@ -203,10 +193,6 @@ button{font:inherit;color:inherit}
 .fx-rise .bs{--ks:clamp(0,(var(--k) - .55) * 4,1)}
 .fx-rise .kicker{--ks:clamp(0,var(--k) * 3,1)}
 .cta-row{--kb:clamp(0,(var(--k) - .7) * 3.4,1);opacity:var(--kb);transform:translateY(calc((1 - var(--kb)) * 14px));display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;text-shadow:none}
-.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);pointer-events:none}
-.cue i{display:block;width:22px;height:34px;border-radius:12px;border:1.5px solid rgba(11,43,69,.45);position:relative}
-.cue i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--ink);animation:wheel 2.4s var(--ease-io) -.4s infinite}
-@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}
 @media (max-width:720px),(orientation:portrait) and (max-width:1024px){
   .band{left:16px;right:16px;width:auto;top:auto;bottom:max(84px,10vh);transform:none}
   .band.b4{bottom:max(40px,14vh);left:16px;right:16px;width:auto;transform:none;text-align:center}
@@ -216,9 +202,7 @@ button{font:inherit;color:inherit}
   .band.b1 .bt{font-size:clamp(34px,9.2vw,52px)}
   .band::before{inset:-14% -8%}
   .band .bt{font-size:clamp(32px,8.6vw,48px)}
-  .cue{bottom:18px}
 }
-@media (max-height:560px){.cue{display:none}}
 /* static hero: reduced motion and landscape phones (same strings as STATIC_GATES in JS) */
 @media (prefers-reduced-motion: reduce){
   .hero{height:auto}.stage{position:relative}.band{opacity:0}.band.b4{opacity:1;--k:1;pointer-events:auto}.cue{display:none}
@@ -226,7 +210,6 @@ button{font:inherit;color:inherit}
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 560px){
   .hero{height:auto}.stage{position:relative;height:auto;min-height:100svh;padding:96px max(20px,env(safe-area-inset-left)) 44px}
   .bands{position:relative;inset:auto}
-  .hpanes{display:none}
   .band{display:none}.band.b4{display:block;position:relative;left:auto;top:auto;right:auto;bottom:auto;text-align:left;transform:none;width:min(560px,56vw);opacity:1;--k:1;pointer-events:auto}
   .band.b4 .bt{font-size:clamp(30px,5.4vw,42px)}.cue{display:none}
 }
@@ -642,8 +625,14 @@ body.paused *,body.paused *::before,body.paused *::after,
 body{background:#05070B}
 .env,.env{background:#05070B}
 .env::before{display:none}
-.env .space{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
-.env::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,rgba(5,7,11,0) 40%,rgba(5,7,11,.55) 100%)}
+/* the planet (assets/planet.js) and the mark that rises at the end of the page */
+.env canvas.planet{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s var(--ease-out)}
+.env canvas.planet.on{opacity:1}
+.planet-logo{position:absolute;left:50%;top:47%;z-index:1;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity,transform}
+.planet-logo b{display:block;font-weight:800;font-size:clamp(44px,9vw,148px);letter-spacing:.06em;padding-left:.06em;color:rgba(255,186,100,.12);-webkit-text-stroke:1.4px #FFC873;
+  text-shadow:0 0 12px rgba(255,150,50,.85),0 0 40px rgba(255,100,30,.55),0 0 90px rgba(255,80,20,.32)}
+.planet-logo span{display:block;margin-top:.4em;font-weight:500;font-size:clamp(17px,2.4vw,38px);letter-spacing:.6em;padding-left:.6em;color:#A7DAFF;text-shadow:0 0 10px rgba(80,170,255,.9),0 0 30px rgba(60,140,255,.45)}
+.env::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,11,.62) 0%,rgba(5,7,11,.32) 34%,rgba(5,7,11,0) 58%),radial-gradient(120% 100% at 50% 45%,rgba(5,7,11,0) 40%,rgba(5,7,11,.55) 100%)}
 .skip{background:var(--accent);color:#1B0E02}
 /* dark liquid glass: smoky, see-through, a pale blue rim catching the light */
 .glass{background:linear-gradient(155deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.08) 100%),rgba(10,15,24,.58);
@@ -679,20 +668,25 @@ body{background:#05070B}
 .btn-accent,.promises.lit .promise .tick,.promise .tick{color:#1B0E02}
 /* the first screen: a dark halo behind the words instead of a light one, smokier panes */
 .band::before{background:radial-gradient(closest-side,rgba(4,6,10,.78) 0%,rgba(4,6,10,.5) 55%,rgba(4,6,10,0) 100%)}
-.hpane.glass:not(.tint-b):not(.tint-o){background:linear-gradient(155deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.06) 58%,rgba(255,255,255,.12) 100%),rgba(10,15,24,.35)}
-.hpane.tint-b{background:linear-gradient(150deg,rgba(95,165,220,.42) 0%,rgba(20,100,160,.28) 60%,rgba(120,180,230,.12) 100%),rgba(8,14,24,.35)}
-.hpane.tint-o{background:linear-gradient(150deg,rgba(255,170,100,.4) 0%,rgba(246,136,43,.26) 60%,rgba(255,190,130,.1) 100%),rgba(8,14,24,.35)}
-.hpane.glass.top{background:linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 58%,rgba(255,255,255,.1) 100%),rgba(11,17,27,.82)}
 .person .ph,.bio-top img{background:linear-gradient(165deg,#1d2a38 0%,#0c121a 100%)!important}
 .checks .tk{background-color:rgba(124,185,232,.28)}
-.cue i{border-color:rgba(238,243,248,.55)}
 @media (prefers-reduced-motion: reduce){.promise .tick{color:#1B0E02}}
+
+/* ================= hero: static =================
+   No opening motion: the first screen shows its words and buttons at once, over the planet. */
+.hero{height:auto;min-height:100vh;min-height:100svh}
+.stage{position:relative;height:auto;min-height:100vh;min-height:100svh;overflow:visible;display:flex;align-items:center;justify-content:center;padding:clamp(108px,15vh,160px) 16px clamp(56px,9vh,96px)}
+.bands{position:relative;inset:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(30px,6vh,64px);width:min(1280px,100%);pointer-events:auto}
+.band,.band.b1,.band.b4{display:block;position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;transform:none;opacity:1;--k:1;text-align:center;pointer-events:auto}
+.band .bs{margin-inline:auto}
+.band.b4 .bt{font-size:clamp(24px,2.6vw,40px);max-width:30ch;margin-inline:auto}
+.band.b4 .cta-row{justify-content:center}
 </style>
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Перейти к содержанию</a>
 
-<div class="env" aria-hidden="true"><video class="space" id="space" muted loop playsinline preload="none" tabindex="-1" poster="assets/video/stars-poster.jpg"></video></div>
+<div class="env" aria-hidden="true"><canvas class="planet" id="planet"></canvas><div class="planet-logo" id="planetLogo"><b>SHERIKKON</b><span>consulting</span></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -748,7 +742,6 @@ body{background:#05070B}
 <main id="main" tabindex="-1">
   <section class="hero" id="top" aria-label="Sherikkon Consulting">
     <div class="stage">
-      <div class="hpanes" id="hpanes" aria-hidden="true"><div class="hpane glass tint-b"><i class="sheen"></i></div><div class="hpane glass tint-o"><i class="sheen"></i></div><div class="hpane glass"><i class="sheen"></i></div><div class="hpane glass top"><i class="sheen"></i><div class="hpane-logo"><svg viewBox="0 0 70 40"><use href="#lg-b" fill="url(#g-blue)"/><use href="#lg-b" fill="url(#g-sheen)"/><use href="#lg-b" fill="none" stroke="#053A5E" stroke-opacity=".85" stroke-width=".34" stroke-linejoin="round"/><use href="#lg-o3" fill="url(#g-orange)"/><use href="#lg-o3" fill="url(#g-sheen)"/><use href="#lg-o3" fill="none" stroke="#A4500F" stroke-opacity=".85" stroke-width=".34" stroke-linejoin="round"/><use href="#lg-o2" fill="url(#g-orange)"/><use href="#lg-o2" fill="url(#g-sheen)"/><use href="#lg-o2" fill="none" stroke="#A4500F" stroke-opacity=".85" stroke-width=".34" stroke-linejoin="round"/><use href="#lg-o1" fill="url(#g-orange)"/><use href="#lg-o1" fill="url(#g-sheen)"/><use href="#lg-o1" fill="none" stroke="#A4500F" stroke-opacity=".85" stroke-width=".34" stroke-linejoin="round"/></svg></div></div></div>
       <div class="bands">
         <div class="band b1 fx-scatter" data-a="0" data-b=".36" data-ramp=".06" data-fade=".05">
           <h1 class="bt split" data-t="h.t1">10+ лет опыта работы с малым и средним бизнесом</h1>
@@ -762,7 +755,6 @@ body{background:#05070B}
           </div>
         </div>
       </div>
-      <div class="cue" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
@@ -1296,206 +1288,22 @@ function updateCaptions(p){
   });
 }
 
-/* ================= hero scene: glass layers =================
-   Four panes of glass come up out of the depth from different sides, gather into an exploded,
-   tilted stack (like a device seen in layers), then fold flat into one panel facing you, with the
-   logo surfacing on the top pane. Plain DOM and CSS 3D: the panes are the site's own .glass. */
+/* ================= hero: static =================
+   The opening motion is gone; these keep the names the rest of the page calls. */
 const stage = $('.stage');
 const hero = $('.hero');
-const cue = $('.cue');
-const panesEl = $('#hpanes');
-const hpanes = $$('.hpane', panesEl);
-const paneLogo = $('.hpane-logo', panesEl);
-let LS = null, sceneP = 0, sceneT0 = performance.now();
-const mixv = (a, b, t) => a + (b - a) * t;
-const easeOut = t => 1 - Math.pow(1 - t, 3);
+function layoutScene(){}
+function renderScene(){}
 
-function layoutScene(){
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const narrow = W <= 720 || (W / H < 0.95);
-  // the finished panel fills the free space between the nav and the second text, as large as it fits,
-  // and sits in the middle of it (the panes peeking out above the top one are part of the height)
-  const RATIO = 0.54, PEEK = 0.085, STACK = 1 + 3 * PEEK;
-  const navGap = narrow ? 84 : 96;
-  const b4 = $('.band.b4');
-  const textTop = b4 && b4.offsetHeight ? H - (parseFloat(getComputedStyle(b4).bottom) || 0) - b4.offsetHeight : H * 0.62;
-  const avail = Math.max(120, textTop - (narrow ? 20 : 28) - navGap);
-  const pw = Math.min(narrow ? W * 0.9 : W * 0.56, narrow ? 460 : 860, avail / (RATIO * STACK));
-  const ph = pw * RATIO;
-  const fin = { x: W * 0.5, y: navGap + (avail - ph * STACK) / 2 + ph * 3 * PEEK + ph / 2 };
-  // the exploded stack turns in the middle of the screen; the first text reads over the glass
-  const mid = narrow ? { x: W * 0.5, y: H * 0.64, s: 0.92 } : { x: W * 0.5, y: H * 0.62, s: 0.84 };
-  const far = Math.max(W, H) * 0.34;
-  LS = { W, H, narrow, pw, ph, fin, mid, far, peek: ph * PEEK, gap: ph * 0.30 };
-  hpanes.forEach(el => { el.style.width = pw.toFixed(0) + 'px'; el.style.height = ph.toFixed(0) + 'px'; });
-  panesEl.style.perspectiveOrigin = '50% 45%';
-}
+let target = 1, shown = 1, rafId = null, scrubOn = false;
+function kick(){}
+function onScroll(){}
 
-// where each pane comes from: four sides of the depth
-const FROM = [[-0.9, 0.8, 34], [1.0, 0.55, -30], [-0.7, -0.9, -26], [0.85, -0.75, 30]];
-const state = hpanes.map(el => ({ tf: '', o: -1, sx: '', so: -1, sh: el.querySelector('.sheen') }));
-
-function drawScene(){
-  if (!LS) return;
-  const p = sceneP, n = hpanes.length;
-  const t = (performance.now() - sceneT0) / 1000;
-  const fold = easeIO(smoothstep(p, 0.40, 0.78));          // exploded stack -> one flat panel
-  const settled = smoothstep(p, 0.78, 0.95);
-  const turn = smoothstep(p, 0.08, 0.42);                   // the stack slowly turns while you read
-  const floatY = Math.sin(t * 1.1) * 4 * settled, floatR = Math.sin(t * 0.8) * 0.9 * settled;
-  hpanes.forEach((el, i) => {
-    const k = n - 1 - i;                                    // 0 = the top pane
-    const a = easeOut(smoothstep(p, 0.03 + i * 0.045, 0.25 + i * 0.045));   // arrival out of the depth
-    const f = FROM[i];
-    // exploded state: tilted back, layers spread along their normal
-    const sx = LS.mid.x + f[0] * LS.far * (1 - a), sy = LS.mid.y + f[1] * LS.far * (1 - a);
-    const sz = -1100 * (1 - a);
-    const srx = 54 - 30 * (1 - a), sry = f[2] * (1 - a), srz = -34 + 10 * turn;
-    const slz = (1.5 - k) * LS.gap, ss = LS.mid.s;
-    // final state: a stack seen from the front, each lower pane peeking out above the one on top of it
-    const fx = LS.fin.x, fy = LS.fin.y - k * LS.peek + floatY, fs = 1 - k * 0.04;
-    const x = mixv(sx, fx, fold), y = mixv(sy, fy, fold), z = mixv(sz, 0, fold);
-    const rx = mixv(srx, floatR, fold), ry = mixv(sry, 0, fold), rz = mixv(srz, 0, fold);
-    const lz = mixv(slz, 0, fold), s = mixv(ss, fs, fold);
-    const o = a;
-    const tf = `translate3d(${(x - LS.pw / 2).toFixed(1)}px,${(y - LS.ph / 2).toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) translateZ(${lz.toFixed(1)}px) scale(${s.toFixed(4)})`;
-    const st = state[i];
-    if (tf !== st.tf) { el.style.transform = tf; st.tf = tf; }
-    if (Math.abs(o - st.o) > 0.003) { el.style.opacity = o.toFixed(3); el.style.visibility = o > 0.002 ? 'visible' : 'hidden'; st.o = o; }
-    // light catches each pane in turn as the stack rotates
-    const shO = smoothstep(p, 0.06 + i * 0.05, 0.22 + i * 0.05) * (1 - smoothstep(p, 0.5 + i * 0.04, 0.82));
-    if (Math.abs(shO - st.so) > 0.01 || (shO === 0 && st.so !== 0)) { st.sh.style.opacity = shO.toFixed(3); st.so = shO; }
-  });
-  const lo = smoothstep(p, 0.70, 0.86);
-  if (Math.abs(lo - (paneLogo._o ?? -1)) > 0.004) {
-    paneLogo.style.opacity = lo.toFixed(3);
-    paneLogo.style.transform = `translate(-50%,-50%) scale(${(0.88 + 0.12 * easeIO(lo)).toFixed(4)})`;
-    paneLogo._o = lo;
-  }
-  const cueOp = 1 - smoothstep(p, 0, .04);
-  if (Math.abs(cueOp - (cue._op ?? -1)) > .01) { cue.style.opacity = cueOp.toFixed(2); cue._op = cueOp; }
-}
-// the drive hands over progress; a light loop lets the finished panel float while the hero is on screen
-function renderScene(p){ sceneP = p; if (!sceneLoopOn) drawScene(); }
-let sceneLoopOn = false, sceneRaf = null;
-function sceneLoop(){
-  sceneRaf = null;
-  if (!sceneLoopOn) return;
-  drawScene();
-  sceneRaf = requestAnimationFrame(sceneLoop);
-}
-function setSceneLoop(on){
-  on = on && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (on === sceneLoopOn) return;
-  sceneLoopOn = on;
-  if (on && !sceneRaf) sceneRaf = requestAnimationFrame(sceneLoop);
-}
-new IntersectionObserver(es => setSceneLoop(es[0].isIntersecting && !document.hidden)).observe(hero);
-document.addEventListener('visibilitychange', () => setSceneLoop(!document.hidden && hero.getBoundingClientRect().bottom > 0));
-
-/* ================= the drive: a motion you scroll through =================
-   At the top of the page scrolling does not move the page: it plays the hero motion at one steady
-   speed, forward or back, for as long as you keep scrolling (wheel, trackpad, finger or keys).
-   The page scrolls on only once the motion has finished; scrolling up at the very top plays it back. */
-const HERO_SECS = 5;          // the whole motion, start to finish, at its one speed
-const HOLD_MS = 240;          // one wheel notch or finger move keeps it playing this long, so a run of them is seamless
-let target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true, scrubOn = false;
-let pDir = 0, pVel = 0, holdUntil = 0, autoDir = 0;
-const atTop = () => scrollY <= 2;
-// does this direction of scrolling belong to the motion rather than the page?
-const heroWants = dir => scrubOn && atTop() && (dir > 0 ? shown < 1 : shown > 0);
-function drive(dir, hold){ pDir = dir; holdUntil = performance.now() + (hold || HOLD_MS); kick(); }
-function finishHero(){
-  autoDir = 0; pVel = 0; holdUntil = 0; shown = target = 1;
-  if (scrubOn) { updateCaptions(1); renderScene(1, 0); }
-}
-function tick(now){
-  const dt = Math.min(64, now - (lastTick || now));
-  lastTick = now;
-  const playing = autoDir !== 0 || now < holdUntil;
-  const want = playing ? (autoDir || pDir) / HERO_SECS : 0;
-  // only the start and the stop are eased; in between the pace is constant
-  pVel += (want - pVel) * (1 - Math.pow(1 - 0.14, dt / 16.667));
-  const prev = shown;
-  shown = clamp(shown + pVel * dt / 1000, 0, 1);
-  if ((shown === 1 && pVel > 0) || (shown === 0 && pVel < 0)) { pVel = 0; autoDir = 0; holdUntil = 0; }
-  target = shown;
-  let loading = false;
-  if (loadK < 1) { if (!loadStart) loadStart = now; loadK = clamp((now - loadStart) / 1300, 0, 1); loadK = 1 - Math.pow(1 - loadK, 3); loading = loadK < 1; }
-  renderScene(shown, Math.abs(shown - prev) * (16.667 / Math.max(dt, 1)));
-  updateCaptions(shown);
-  const still = !playing && Math.abs(pVel) < 1e-4;
-  if (still && !loading) { pVel = 0; rafId = null; lastTick = 0; renderScene(shown, 0); }
-  else rafId = requestAnimationFrame(tick);
-}
-function kick(){ if (rafId === null && scrubOn) rafId = requestAnimationFrame(tick); }
-function onScroll(){ if (!scrubOn) return; updateCaptions(shown); renderScene(shown, 0); }
-new IntersectionObserver(es => { heroOnScreen = es[0].isIntersecting; }).observe(hero);
-
-// wheel and trackpad: registered before the page's own smooth scrolling, which skips handled events
-addEventListener('wheel', e => {
-  if (!scrubOn || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
-  if (document.documentElement.classList.contains('bio-on')) return;
-  const dir = e.deltaY > 0 ? 1 : -1;
-  if (!heroWants(dir)) return;
-  e.preventDefault();
-  drive(dir);
-}, { passive: false });
-// touch: the finger plays the motion instead of moving the page
-let touchY = null;
-addEventListener('touchstart', e => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-addEventListener('touchmove', e => {
-  if (touchY === null || !scrubOn) return;
-  const y = e.touches[0].clientY, dy = touchY - y;
-  if (Math.abs(dy) < 1) { if (heroWants(1) || heroWants(-1)) e.preventDefault(); return; }
-  touchY = y;
-  const dir = dy > 0 ? 1 : -1;
-  if (!heroWants(dir)) return;
-  e.preventDefault();
-  drive(dir, 200);
-}, { passive: false });
-addEventListener('touchend', () => { touchY = null; }, { passive: true });
-// keys: arrows step, page keys / space / home / end play it through
-addEventListener('keydown', e => {
-  if (!scrubOn || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
-  if (document.documentElement.classList.contains('bio-on')) return;
-  const fwd = { ArrowDown: 'step', PageDown: 'run', End: 'run', ' ': e.shiftKey ? null : 'run' }[e.key];
-  const back = { ArrowUp: 'step', PageUp: 'run', Home: 'run', ' ': e.shiftKey ? 'run' : null }[e.key];
-  const dir = fwd ? 1 : back ? -1 : 0, how = fwd || back;
-  if (!dir || !heroWants(dir)) return;
-  e.preventDefault();
-  if (how === 'run') { autoDir = dir; kick(); } else drive(dir, 260);
-});
-// in-page links and anything else that moves the page (scrollbar, find-in-page, a restored position) skip the motion
-document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a[href^="#"]');
-  if (a && a.getAttribute('href') !== '#top' && a.getAttribute('href') !== '#' && scrubOn && shown < 1) finishHero();
-}, true);
-addEventListener('scroll', () => { if (scrubOn && !atTop() && shown < 1) finishHero(); }, { passive: true });
-
-const STATIC_GATES = ['(prefers-reduced-motion: reduce)', '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)'];
-const MQLS = STATIC_GATES.map(q => matchMedia(q));
+// every line of the first screen is on screen from the start
 function pinHeroFinal(){
-  bands.forEach((b, i) => { const last = i === bands.length - 1; b.el.style.opacity = last ? '1' : '0'; b.el.style.setProperty('--k', last ? '1' : '0'); b.op = -1; b.k = -1; b.el.classList.toggle('live', last); b.live = last; b.el.style.translate = ''; b.ty = undefined; });
-  renderScene(1, 0);
+  bands.forEach(b => { b.el.style.opacity = '1'; b.el.style.setProperty('--k', '1'); b.op = 1; b.k = 1; b.el.classList.add('live'); b.live = true; b.el.style.translate = ''; b.ty = undefined; });
 }
-function enableScrub(){
-  if (scrubOn) return; scrubOn = true;
-  bands.forEach(b => { b.op = -1; b.k = -1; });
-  // arriving lower on the page (a link, a restored position) means the motion has already been seen
-  shown = target = (!atTop() || (location.hash && location.hash !== '#top')) ? 1 : 0;
-  updateCaptions(shown); renderScene(shown, 0);
-  kick();
-}
-function disableScrub(){
-  if (!scrubOn) return; scrubOn = false;
-  if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-  loadK = 1;
-  pinHeroFinal();
-}
-function applyHeroMode(){ if (MQLS.some(m => m.matches)) disableScrub(); else enableScrub(); }
-MQLS.forEach(m => m.addEventListener('change', applyHeroMode));
+function applyHeroMode(){ pinHeroFinal(); }
 
 /* ================= numbers count up once, on arrival ================= */
 function countUp(n){
@@ -1930,20 +1738,13 @@ addEventListener('scroll', queueMoments, { passive: true });
 addEventListener('resize', queueMoments);
 rmq.addEventListener('change', e => { if (e.matches) settleMoments(); else queueMoments(); });
 
-/* ================= the space background =================
-   A slow flight through the stars behind the whole site. The poster (a still of the first frame) paints at once;
-   the 0.7 MB loop starts after the page has loaded. Reduced motion and data saver keep the still. */
-const space = $('#space');
-function spaceOn(){ return !rmq.matches && !(navigator.connection && navigator.connection.saveData); }
-function playSpace(){
-  if (!space || !spaceOn() || document.hidden) return;
-  // full 1080p on large screens; phones and small windows get the lighter 720p loop
-  if (!space.src) space.src = Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) > 1600 && !LITE ? 'assets/video/stars-bg.mp4' : 'assets/video/stars-bg-720.mp4';
-  const p = space.play(); if (p && p.catch) p.catch(() => {});
-}
-if (document.readyState === 'complete') playSpace(); else addEventListener('load', playSpace, { once: true });
-document.addEventListener('visibilitychange', () => { if (document.hidden) space && space.pause(); else playSpace(); });
-rmq.addEventListener('change', e => { if (e.matches) space && space.pause(); else playSpace(); });
+/* ================= the planet behind the page =================
+   A holographic globe (assets/planet.js) that turns only with the scroll and stands still otherwise;
+   the SHERIKKON consulting mark rises near the end. Reduced motion gets one still view of it. */
+let planet = null;
+import('./assets/planet.js').then(m => {
+  planet = m.start({ canvas: $('#planet'), logo: $('#planetLogo'), reduceQuery: rmq, narrowQuery: matchMedia('(max-width: 760px), (orientation: portrait)'), lite: LITE });
+}).catch(e => console.warn('planet', e));
 
 layoutScene();
 applyLang(pickLang());
