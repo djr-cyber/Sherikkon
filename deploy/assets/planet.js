@@ -64,12 +64,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const DEG = Math.PI / 180;
-const FINALE = 0.8;      // the last ~20% of the page is the finale
-// the page's progress, with the turn easing to a stop over the finale: moving at full pace until it begins,
-// then slowing smoothly to zero at the very bottom (the slope is continuous, so there is no jolt)
-const turnPace = p => p < FINALE ? p : FINALE + (1 - FINALE) * 0.5 * (1 - Math.pow(1 - (p - FINALE) / (1 - FINALE), 2));
+const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lite }){
+export function start({ canvas, env, logo, finale, sections, reduceQuery, narrowQuery, lite }){
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -121,34 +118,62 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
     draw(shown);
   }
 
-  // page progress, 0 at the top and 1 at the bottom
-  const progress = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max, 0, 1) : 0; };
+  const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const progress = () => clamp(scrollY / maxScroll(), 0, 1);
   let shown = progress(), raf = null, last = 0, cache = { logo: -1, veil: -1 };
+
+  // the path across the page: one stop per block. The first screen holds it on the right, then it swings
+  // to the other side at each block and back. The site's headings sit on the left, so on the left the planet
+  // also drops lower, behind the cards, never under a heading. Between stops it travels on an eased curve.
+  function pathAt(y, R){
+    const stops = [];
+    sections.forEach((el, k) => {
+      const r = el.getBoundingClientRect();
+      stops.push(k === 0 ? 0 : r.top + scrollY - H * 0.2);
+    });
+    let k = 0;
+    while (k < stops.length - 1 && y >= stops[k + 1]) k++;
+    const a = stops[k], b = k < stops.length - 1 ? stops[k + 1] : a;
+    const u = b > a ? easeIO(smooth(clamp((y - a) / (b - a), 0, 1), 0.2, 0.9)) : 0;   // rests while a block is read
+    const side = i => (i % 2 === 0 ? 1 : -1);          // +1 right, -1 left
+    const s = mix(side(k), side(Math.min(k + 1, stops.length - 1)), b > a ? u : 0);
+    if (narrow) {
+      // on a phone the swing is small, so the planet never leaves the screen
+      const reach = Math.max(0, W / 2 - R * 0.9) * 0.7;
+      return { x: W / 2 + s * reach, y: H * mix(0.5, 0.42, (s + 1) / 2) };
+    }
+    // right: level with the section; left: further out and low, behind the cards, clear of the left-hand headings
+    return { x: W / 2 + s * W * mix(0.3, 0.26, (s + 1) / 2), y: H * mix(0.8, 0.5, (s + 1) / 2) };
+  }
+
   function draw(p){
     const still = reduceQuery.matches;
     const q = still ? 0.3 : p;
-    // the finale: full light, bigger, centred on the empty stage before the footer. It begins as that stage
-    // comes up the screen, so the contact block above is still read over a quiet planet
+    const y = still ? scrollY : q * maxScroll();
+    // the finale: a long stage (with a sticky inner screen). The planet comes to the middle, grows and brightens
+    // over the first 60% of it on an ease-in-out curve; the mark rises only once the planet has nearly settled
     const fr = finale ? finale.getBoundingClientRect() : null;
-    const end = still ? 0 : fr && fr.height ? smooth((H - fr.top) / H, 0.0, 0.85) : smooth(q, FINALE, 0.97);
-    const t = turnPace(q);
-    // three turns at three different paces, so the motion reads as a body in space, not a machine:
-    // the spin about its own axis; the axis tilt swinging between the southern and the northern side;
-    // a slight roll about the line of sight. In the finale tilt and roll settle into one calm pose.
+    const fp = fr && fr.height ? clamp((H - fr.top) / fr.height, 0, 1) : smooth(q, 0.85, 1);
+    const end = still ? 0 : easeIO(clamp(fp / 0.6, 0, 1));
+    const markIn = easeIO(clamp((fp - 0.55) / 0.3, 0, 1));
+    // the turn: full pace through the page; across the finale it slows smoothly to a stop (continuous slope, no jolt)
+    const f0 = fr && fr.height ? clamp((fr.top + scrollY - H) / maxScroll(), 0, 0.99) : 0.85;
+    const t = q < f0 ? q : f0 + (1 - f0) * ((q - f0) / (1 - f0) - Math.pow((q - f0) / (1 - f0), 2) / 2);
+    // three turns at three different paces: the spin, an axis tilt swinging between south and north, a slight roll.
+    // In the finale tilt and roll settle into one calm pose
     const yaw = 1.2 + t * Math.PI * 2 * 1.1;
     const tilt = mix(10 + 24 * Math.sin(t * Math.PI * 2 * 0.72 + 0.5), 24, end) * DEG;
     const roll = mix(12 * Math.sin(t * Math.PI * 2 * 0.53 + 1.9), 0, end) * DEG;
-    // where it sits: small and off to the side through the page, a gentle fly-by mid-page, then the middle of the finale
-    const fy = fr && fr.height ? clamp(fr.top + fr.height / 2, H * 0.3, H * 0.6) : H * 0.48;
+    // size: modest through the page with a gentle fly-by swell, larger in the finale
     const swell = 1 + 0.06 * Math.sin(q * Math.PI);
-    let cx, cy, R;
-    if (narrow) {
-      cx = W * 0.5; cy = mix(H * 0.42, fy, end);
-      R = mix(Math.min(W * 0.4, H * 0.26), Math.min(W * 0.46, H * 0.32), end) * swell;
-    } else {
-      cx = mix(W * 0.76, W * 0.5, end); cy = mix(H * 0.55, fy, end);
-      R = mix(Math.min(W * 0.23, H * 0.34), Math.min(W * 0.31, H * 0.39), end) * swell;
-    }
+    const R0 = narrow ? Math.min(W * 0.38, H * 0.25) : Math.min(W * 0.23, H * 0.34);
+    const R1 = narrow ? Math.min(W * 0.46, H * 0.32) : Math.min(W * 0.31, H * 0.39);
+    const R = mix(R0 * swell, R1, end);
+    // where: along the path, then into the middle of the finale's screen, behind the mark
+    const at = pathAt(y, R0);
+    const lr = logo ? logo.getBoundingClientRect() : null;
+    const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
+    const cx = mix(at.x, W / 2, end), cy = mix(at.y, ly, end);
     // light: about a third of full through the page, so the copy leads; full in the finale
     const dim = mix(narrow ? 0.26 : 0.32, 1, end);
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
@@ -165,10 +190,9 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
     // the veil that keeps the text column readable lifts for the finale
     const veil = 1 - 0.9 * end;
     if (env && Math.abs(veil - cache.veil) > 0.005) { env.style.setProperty('--veil', veil.toFixed(3)); cache.veil = veil; }
-    // the mark: it rises as the finale comes up the screen, and sinks back on the way up
-    if (logo && fr) {
-      const o = smooth((H - fr.top) / H, 0.3, 0.8);
-      if (Math.abs(o - cache.logo) > 0.004) {
+    if (logo) {
+      const o = still ? smooth(fp, 0.4, 0.7) : markIn;
+      if (Math.abs(o - cache.logo) > 0.004 || (o === 1 && cache.logo !== 1)) {
         logo.style.opacity = o.toFixed(3);
         logo.style.transform = still ? '' : `scale(${(0.94 + 0.06 * o).toFixed(4)})`;
         cache.logo = o;
