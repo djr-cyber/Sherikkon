@@ -122,34 +122,25 @@ export function start({ canvas, env, logo, finale, sections, reduceQuery, narrow
   const progress = () => clamp(scrollY / maxScroll(), 0, 1);
   let shown = progress(), raf = null, last = 0, cache = { logo: -1, veil: -1 };
 
-  // the path across the page: one stop per block. The first screen holds it on the right, then it swings
-  // to the other side at each block and back. The site's headings sit on the left, so on the left the planet
-  // also drops lower, behind the cards, never under a heading. Between stops it travels on an eased curve.
-  function pathAt(y, R){
-    const stops = [];
-    sections.forEach((el, k) => {
-      const r = el.getBoundingClientRect();
-      stops.push(k === 0 ? 0 : r.top + scrollY - H * 0.2);
-    });
-    let k = 0;
-    while (k < stops.length - 1 && y >= stops[k + 1]) k++;
-    const a = stops[k], b = k < stops.length - 1 ? stops[k + 1] : a;
-    const u = b > a ? easeIO(smooth(clamp((y - a) / (b - a), 0, 1), 0.2, 0.9)) : 0;   // rests while a block is read
-    const side = i => (i % 2 === 0 ? 1 : -1);          // +1 right, -1 left
-    const s = mix(side(k), side(Math.min(k + 1, stops.length - 1)), b > a ? u : 0);
-    if (narrow) {
-      // on a phone the swing is small, so the planet never leaves the screen
-      const reach = Math.max(0, W / 2 - R * 0.9) * 0.7;
-      return { x: W / 2 + s * reach, y: H * mix(0.5, 0.42, (s + 1) / 2) };
-    }
-    // right: level with the section; left: further out and low, behind the cards, clear of the left-hand headings
-    return { x: W / 2 + s * W * mix(0.3, 0.26, (s + 1) / 2), y: H * mix(0.8, 0.5, (s + 1) / 2) };
+  // the path across the page: sideways only, at a fixed height, and slow. Two crossings in all:
+  // on the right for the first screen, a long drift to the left by the middle of the page, then a long drift
+  // back to the centre for the finale. Each crossing is one ease-in-out curve over a large stretch of the page.
+  function sideAt(p){
+    const toLeft = easeIO(clamp((p - 0.06) / 0.44, 0, 1));        // right -> left, from 6% to 50% of the page
+    const toMid = easeIO(clamp((p - 0.55) / 0.35, 0, 1));         // left -> centre, from 55% to 90%
+    return mix(mix(1, -1, toLeft), 0, toMid);                      // +1 right, -1 left, 0 centre
+  }
+  function pathAt(p, R){
+    const s = sideAt(p);
+    // on a phone the swing is small, so the planet never leaves the screen
+    const reach = narrow ? Math.max(0, W / 2 - R * 0.9) * 0.8 : W * 0.27;
+    return { x: W / 2 + s * reach, y: H * 0.5 };
   }
 
   function draw(p){
     const still = reduceQuery.matches;
     const q = still ? 0.3 : p;
-    const y = still ? scrollY : q * maxScroll();
+
     // the finale: a long stage (with a sticky inner screen). The planet comes to the middle, grows and brightens
     // over the first 60% of it on an ease-in-out curve; the mark rises only once the planet has nearly settled
     const fr = finale ? finale.getBoundingClientRect() : null;
@@ -159,18 +150,18 @@ export function start({ canvas, env, logo, finale, sections, reduceQuery, narrow
     // the turn: full pace through the page; across the finale it slows smoothly to a stop (continuous slope, no jolt)
     const f0 = fr && fr.height ? clamp((fr.top + scrollY - H) / maxScroll(), 0, 0.99) : 0.85;
     const t = q < f0 ? q : f0 + (1 - f0) * ((q - f0) / (1 - f0) - Math.pow((q - f0) / (1 - f0), 2) / 2);
-    // three turns at three different paces: the spin, an axis tilt swinging between south and north, a slight roll.
-    // In the finale tilt and roll settle into one calm pose
-    const yaw = 1.2 + t * Math.PI * 2 * 1.1;
-    const tilt = mix(10 + 24 * Math.sin(t * Math.PI * 2 * 0.72 + 0.5), 24, end) * DEG;
-    const roll = mix(12 * Math.sin(t * Math.PI * 2 * 0.53 + 1.9), 0, end) * DEG;
+    // three turns at three different, unhurried paces: the spin, an axis tilt swinging between south and north,
+    // a slight roll. In the finale tilt and roll settle into one calm pose
+    const yaw = 1.2 + t * Math.PI * 2 * 0.6;
+    const tilt = mix(10 + 24 * Math.sin(t * Math.PI * 2 * 0.4 + 0.5), 24, end) * DEG;
+    const roll = mix(12 * Math.sin(t * Math.PI * 2 * 0.3 + 1.9), 0, end) * DEG;
     // size: modest through the page with a gentle fly-by swell, larger in the finale
     const swell = 1 + 0.06 * Math.sin(q * Math.PI);
     const R0 = narrow ? Math.min(W * 0.38, H * 0.25) : Math.min(W * 0.23, H * 0.34);
     const R1 = narrow ? Math.min(W * 0.46, H * 0.32) : Math.min(W * 0.31, H * 0.39);
     const R = mix(R0 * swell, R1, end);
     // where: along the path, then into the middle of the finale's screen, behind the mark
-    const at = pathAt(y, R0);
+    const at = pathAt(q, R0);
     const lr = logo ? logo.getBoundingClientRect() : null;
     const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
     const cx = mix(at.x, W / 2, end), cy = mix(at.y, ly, end);
@@ -204,7 +195,11 @@ export function start({ canvas, env, logo, finale, sections, reduceQuery, narrow
     raf = null;
     const dt = Math.min(64, now - (last || now)); last = now;
     const target = progress();
-    shown += (target - shown) * (1 - Math.pow(1 - 0.2, dt / 16.667));
+    // heavy and unhurried: a slow follow (0.05 a frame at 60fps), and a speed limit, so a fast spin of the wheel
+    // never makes it jump; it just keeps gliding after the page has stopped
+    const k = 1 - Math.pow(1 - 0.05, dt / 16.667);
+    const cap = 0.0035 * dt / 16.667;
+    shown += clamp((target - shown) * k, -cap, cap);
     if (Math.abs(target - shown) < 0.0002) shown = target;
     draw(shown);
     if (shown !== target) raf = requestAnimationFrame(frame); else last = 0;
