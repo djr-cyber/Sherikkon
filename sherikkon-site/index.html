@@ -628,11 +628,17 @@ body{background:#05070B}
 /* the planet (assets/planet.js) and the mark that rises at the end of the page */
 .env canvas.planet{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s var(--ease-out)}
 .env canvas.planet.on{opacity:1}
-.planet-logo{position:absolute;left:50%;top:47%;z-index:1;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity,transform}
-.planet-logo b{display:block;font-weight:800;font-size:clamp(44px,9vw,148px);letter-spacing:.06em;padding-left:.06em;color:rgba(255,186,100,.12);-webkit-text-stroke:1.4px #FFC873;
-  text-shadow:0 0 12px rgba(255,150,50,.85),0 0 40px rgba(255,100,30,.55),0 0 90px rgba(255,80,20,.32)}
-.planet-logo span{display:block;margin-top:.4em;font-weight:500;font-size:clamp(17px,2.4vw,38px);letter-spacing:.6em;padding-left:.6em;color:#A7DAFF;text-shadow:0 0 10px rgba(80,170,255,.9),0 0 30px rgba(60,140,255,.45)}
-.env::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,11,.62) 0%,rgba(5,7,11,.32) 34%,rgba(5,7,11,0) 58%),radial-gradient(120% 100% at 50% 45%,rgba(5,7,11,0) 40%,rgba(5,7,11,.55) 100%)}
+/* the finale: an empty screen before the footer; the planet comes to its middle and the mark rises over it */
+.finale{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:0 16px;pointer-events:none}
+.planet-logo{position:relative;text-align:center;white-space:nowrap;line-height:1;will-change:opacity,transform}
+/* a soft dark pool behind the letters, so the planet's lines never run through them */
+.planet-logo::before{content:"";position:absolute;inset:-40% -14%;z-index:-1;background:radial-gradient(closest-side,rgba(5,7,11,.72) 0%,rgba(5,7,11,.45) 55%,rgba(5,7,11,0) 100%)}
+.planet-logo b{display:block;font-weight:800;font-size:clamp(46px,10vw,160px);letter-spacing:.06em;padding-left:.06em;color:#FFE3B0;-webkit-text-stroke:1px #FFB24D;
+  text-shadow:0 0 6px rgba(255,190,100,.95),0 0 22px rgba(255,140,40,.8),0 0 60px rgba(255,100,25,.55),0 0 120px rgba(255,80,20,.3)}
+.planet-logo span{display:block;margin-top:.45em;font-weight:500;font-size:clamp(18px,2.6vw,42px);letter-spacing:.6em;padding-left:.6em;color:#FFD9A2;
+  text-shadow:0 0 6px rgba(255,170,80,.9),0 0 22px rgba(255,120,35,.6),0 0 50px rgba(255,90,20,.35)}
+
+.env::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--veil,1);background:linear-gradient(90deg,rgba(5,7,11,.62) 0%,rgba(5,7,11,.32) 34%,rgba(5,7,11,0) 58%),radial-gradient(120% 100% at 50% 45%,rgba(5,7,11,0) 40%,rgba(5,7,11,.55) 100%)}
 .skip{background:var(--accent);color:#1B0E02}
 /* dark liquid glass: smoky, see-through, a pale blue rim catching the light */
 .glass{background:linear-gradient(155deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 38%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.08) 100%),rgba(10,15,24,.58);
@@ -686,7 +692,7 @@ body{background:#05070B}
 <body>
 <a class="skip" href="#main" data-t="skip">Перейти к содержанию</a>
 
-<div class="env" aria-hidden="true"><canvas class="planet" id="planet"></canvas><div class="planet-logo" id="planetLogo"><b>SHERIKKON</b><span>consulting</span></div></div>
+<div class="env" aria-hidden="true"><canvas class="planet" id="planet"></canvas></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -967,6 +973,9 @@ body{background:#05070B}
         </div>
       </form>
     </div>
+  </section>
+  <section class="finale" id="finale" aria-label="Sherikkon Consulting">
+    <div class="planet-logo" id="planetLogo"><b>SHERIKKON</b><span>consulting</span></div>
   </section>
 </main>
 
@@ -1743,7 +1752,7 @@ rmq.addEventListener('change', e => { if (e.matches) settleMoments(); else queue
    the SHERIKKON consulting mark rises near the end. Reduced motion gets one still view of it. */
 let planet = null;
 import('./assets/planet.js').then(m => {
-  planet = m.start({ canvas: $('#planet'), logo: $('#planetLogo'), reduceQuery: rmq, narrowQuery: matchMedia('(max-width: 760px), (orientation: portrait)'), lite: LITE });
+  planet = m.start({ canvas: $('#planet'), env: $('.env'), logo: $('#planetLogo'), finale: $('#finale'), reduceQuery: rmq, narrowQuery: matchMedia('(max-width: 760px), (orientation: portrait)'), lite: LITE });
 }).catch(e => console.warn('planet', e));
 
 layoutScene();

@@ -2,20 +2,24 @@
    A holographic wireframe globe: a cyan grid of latitudes and longitudes with bright nodes where they cross,
    coastlines traced in glowing gold, the far side seen faintly through the near one, a blue rim and an ember
    atmosphere on the limb. One WebGL shader draws it all, no library.
-   It moves only with the scroll: page progress turns it, with a short, soft settle, and then it stands still.
-   No frame is drawn while nothing moves. Near the end of the page the SHERIKKON consulting mark rises in the same light. */
+   Everything is driven by the scroll alone, with a short soft settle; no frame is drawn while the page is still.
+   Through the page the planet stays quiet, small and off to the side so the copy leads. Over the last stretch it
+   brightens, grows and comes to the middle of the empty finale, slows its turn and lands, and the
+   SHERIKKON consulting mark rises there in the same gold light. */
 
 const VS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.0,1.0);}';
 const FS = `precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec2 uC; uniform float uR;
-uniform float uYaw; uniform float uTilt; uniform float uDim; uniform float uHasTex;
+uniform float uYaw; uniform float uTilt; uniform float uRoll;
+uniform float uDim; uniform float uGrid; uniform float uGlow; uniform float uHasTex;
 uniform sampler2D uTex;
 const float PI = 3.14159265;
 vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
 vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
-// the globe's own markings at a point of the unit sphere (view space)
+vec3 rotZ(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z); }
+// the globe's own markings at a point of the unit sphere (view space): undo the roll, then the axis tilt, then the spin
 vec3 surface(vec3 n, float px){
-  vec3 q = rotY(rotX(n, uTilt), uYaw);
+  vec3 q = rotY(rotX(rotZ(n, -uRoll), uTilt), uYaw);
   float lat = asin(clamp(q.y, -1.0, 1.0));
   float lon = atan(q.x, q.z);
   vec3 t = uHasTex > 0.5 ? texture2D(uTex, vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI)).rgb : vec3(0.0);
@@ -27,8 +31,8 @@ vec3 surface(vec3 n, float px){
   float node = (1.0 - smoothstep(0.0, px * 3.2, dLat)) * (1.0 - smoothstep(0.0, px * 3.2, dLon));
   vec3 cyan = vec3(0.30, 0.70, 1.00), ice = vec3(0.80, 0.94, 1.00);
   vec3 gold = vec3(1.00, 0.78, 0.36), ember = vec3(1.00, 0.44, 0.10);
-  vec3 col = cyan * grid * 0.5 + ice * node * 0.95;
-  col += gold * t.r * 1.3 + ember * t.g * 0.85;
+  vec3 col = (cyan * grid * 0.5 + ice * node * 0.95) * uGrid;
+  col += gold * t.r * 1.3 + ember * t.g * 0.85 * uGlow;
   col += vec3(0.015, 0.03, 0.05) * t.b;                           // the faintest hint of land
   return col;
 }
@@ -44,14 +48,14 @@ void main(){
     col += surface(vec3(d, z), pxs);                               // the near side
     col += surface(vec3(d, -z), pxs) * 0.2;                        // the far side, through the glass
     float edge = 1.0 - z;
-    col += vec3(0.25, 0.60, 1.00) * pow(edge, 2.4) * 0.6;          // the blue rim
-    col += vec3(1.00, 0.45, 0.12) * pow(edge, 5.0) * (0.45 + 0.4 * clamp(-d.x * 0.8 + 0.3, 0.0, 1.0)); // embers on the limb
+    col += vec3(0.25, 0.60, 1.00) * pow(edge, 2.4) * 0.6 * uGrid;  // the blue rim
+    col += vec3(1.00, 0.45, 0.12) * pow(edge, 5.0) * (0.45 + 0.4 * clamp(-d.x * 0.8 + 0.3, 0.0, 1.0)) * uGlow; // embers on the limb
     col *= 1.0 - smoothstep(1.0 - px * 1.5, 1.0, rr);              // a clean, antialiased edge
   }
   // atmosphere beyond the limb: warm on the left, cool on the right
   float out1 = max(rr - 1.0, 0.0);
   float halo = exp(-out1 * 10.0) * smoothstep(1.0 - px * 2.0, 1.0, rr);
-  col += (vec3(1.0, 0.42, 0.12) * (0.30 + 0.45 * clamp(-d.x, 0.0, 1.0)) + vec3(0.20, 0.50, 1.00) * 0.16) * halo;
+  col += (vec3(1.0, 0.42, 0.12) * (0.30 + 0.45 * clamp(-d.x, 0.0, 1.0)) * uGlow + vec3(0.20, 0.50, 1.00) * 0.16 * uGrid) * halo;
   col *= uDim;
   gl_FragColor = vec4(vec3(5.0, 7.0, 11.0) / 255.0 + col, 1.0);
 }`;
@@ -59,8 +63,13 @@ void main(){
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const DEG = Math.PI / 180;
+const FINALE = 0.8;      // the last ~20% of the page is the finale
+// the page's progress, with the turn easing to a stop over the finale: moving at full pace until it begins,
+// then slowing smoothly to zero at the very bottom (the slope is continuous, so there is no jolt)
+const turnPace = p => p < FINALE ? p : FINALE + (1 - FINALE) * 0.5 * (1 - Math.pow(1 - (p - FINALE) / (1 - FINALE), 2));
 
-export function start({ canvas, logo, reduceQuery, narrowQuery, lite }){
+export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lite }){
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -79,7 +88,7 @@ export function start({ canvas, logo, reduceQuery, narrowQuery, lite }){
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uRes', 'uDpr', 'uC', 'uR', 'uYaw', 'uTilt', 'uDim', 'uHasTex', 'uTex'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uDpr', 'uC', 'uR', 'uYaw', 'uTilt', 'uRoll', 'uDim', 'uGrid', 'uGlow', 'uHasTex', 'uTex'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.uTex, 0);
   gl.uniform1f(U.uHasTex, 0);
 
@@ -89,7 +98,6 @@ export function start({ canvas, logo, reduceQuery, narrowQuery, lite }){
   img.decoding = 'async';
   img.onload = () => {
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
     // no mip levels: the seam where longitude wraps would otherwise pick a blurry level and draw a line
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -115,30 +123,56 @@ export function start({ canvas, logo, reduceQuery, narrowQuery, lite }){
 
   // page progress, 0 at the top and 1 at the bottom
   const progress = () => { const max = document.documentElement.scrollHeight - innerHeight; return max > 0 ? clamp(scrollY / max, 0, 1) : 0; };
-  let shown = progress(), raf = null, last = 0, logoOp = -1;
+  let shown = progress(), raf = null, last = 0, cache = { logo: -1, veil: -1 };
   function draw(p){
     const still = reduceQuery.matches;
-    const q = still ? 0.3 : p;                                     // reduced motion: one still view of the planet
-    const end = still ? 0 : smooth(q, 0.8, 0.97);                  // the last stretch: the planet steps back for the mark
-    const swell = 1 + (narrow ? 0.06 : 0.1) * Math.sin(q * Math.PI);  // it comes a little closer mid-page, a fly-by
+    const q = still ? 0.3 : p;
+    // the finale: full light, bigger, centred on the empty stage before the footer. It begins as that stage
+    // comes up the screen, so the contact block above is still read over a quiet planet
+    const fr = finale ? finale.getBoundingClientRect() : null;
+    const end = still ? 0 : fr && fr.height ? smooth((H - fr.top) / H, 0.0, 0.85) : smooth(q, FINALE, 0.97);
+    const t = turnPace(q);
+    // three turns at three different paces, so the motion reads as a body in space, not a machine:
+    // the spin about its own axis; the axis tilt swinging between the southern and the northern side;
+    // a slight roll about the line of sight. In the finale tilt and roll settle into one calm pose.
+    const yaw = 1.2 + t * Math.PI * 2 * 1.1;
+    const tilt = mix(10 + 24 * Math.sin(t * Math.PI * 2 * 0.72 + 0.5), 24, end) * DEG;
+    const roll = mix(12 * Math.sin(t * Math.PI * 2 * 0.53 + 1.9), 0, end) * DEG;
+    // where it sits: small and off to the side through the page, a gentle fly-by mid-page, then the middle of the finale
+    const fy = fr && fr.height ? clamp(fr.top + fr.height / 2, H * 0.3, H * 0.6) : H * 0.48;
+    const swell = 1 + 0.06 * Math.sin(q * Math.PI);
     let cx, cy, R;
-    if (narrow) { cx = W * 0.5; cy = H * mix(0.4, 0.46, end); R = Math.min(W * 0.44, H * 0.3) * swell * mix(1, 0.86, end); }
-    else { cx = W * mix(0.7, 0.5, end); cy = H * mix(0.53, 0.47, end); R = Math.min(W * 0.27, H * 0.39) * swell * mix(1, 0.86, end); }
+    if (narrow) {
+      cx = W * 0.5; cy = mix(H * 0.42, fy, end);
+      R = mix(Math.min(W * 0.4, H * 0.26), Math.min(W * 0.46, H * 0.32), end) * swell;
+    } else {
+      cx = mix(W * 0.76, W * 0.5, end); cy = mix(H * 0.55, fy, end);
+      R = mix(Math.min(W * 0.23, H * 0.34), Math.min(W * 0.31, H * 0.39), end) * swell;
+    }
+    // light: about a third of full through the page, so the copy leads; full in the finale
+    const dim = mix(narrow ? 0.26 : 0.32, 1, end);
     gl.uniform2f(U.uRes, canvas.width, canvas.height);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform2f(U.uC, cx, cy);
     gl.uniform1f(U.uR, R);
-    gl.uniform1f(U.uYaw, 1.2 + q * Math.PI * 2 * 1.15);
-    gl.uniform1f(U.uTilt, 0.38 + 0.1 * Math.sin(q * Math.PI * 2));
-    gl.uniform1f(U.uDim, (narrow ? 0.48 : 0.74) * mix(1, 0.6, end));   // on a phone the text sits on top of it: quieter
+    gl.uniform1f(U.uYaw, yaw);
+    gl.uniform1f(U.uTilt, tilt);
+    gl.uniform1f(U.uRoll, roll);
+    gl.uniform1f(U.uDim, dim);
+    gl.uniform1f(U.uGrid, mix(0.7, 1, end));
+    gl.uniform1f(U.uGlow, mix(0.45, 1, end));          // the orange glow is the first thing to quiet down
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // the mark: in from 80% of the page, fully lit by 96%; back out on the way up
-    const o = smooth(p, 0.8, 0.96);
-    if (logo && Math.abs(o - logoOp) > 0.004) {
-      logo.style.opacity = o.toFixed(3);
-      logo.style.transform = still ? 'translate(-50%,-50%)' : `translate(-50%,-50%) scale(${(0.94 + 0.06 * o).toFixed(4)})`;
-      logo.style.visibility = o > 0.002 ? 'visible' : 'hidden';
-      logoOp = o;
+    // the veil that keeps the text column readable lifts for the finale
+    const veil = 1 - 0.9 * end;
+    if (env && Math.abs(veil - cache.veil) > 0.005) { env.style.setProperty('--veil', veil.toFixed(3)); cache.veil = veil; }
+    // the mark: it rises as the finale comes up the screen, and sinks back on the way up
+    if (logo && fr) {
+      const o = smooth((H - fr.top) / H, 0.3, 0.8);
+      if (Math.abs(o - cache.logo) > 0.004) {
+        logo.style.opacity = o.toFixed(3);
+        logo.style.transform = still ? '' : `scale(${(0.94 + 0.06 * o).toFixed(4)})`;
+        cache.logo = o;
+      }
     }
   }
   // the scroll sets a target; the planet eases to it and stops: no frame runs while the page is still
@@ -152,7 +186,7 @@ export function start({ canvas, logo, reduceQuery, narrowQuery, lite }){
     if (shown !== target) raf = requestAnimationFrame(frame); else last = 0;
   }
   function need(){
-    if (reduceQuery.matches) { shown = progress(); draw(shown); return; }   // only the mark follows, instantly
+    if (reduceQuery.matches) { shown = progress(); draw(shown); return; }   // reduced motion: the planet holds still, the mark just shows
     if (raf === null) raf = requestAnimationFrame(frame);
   }
   const onScroll = () => need();
