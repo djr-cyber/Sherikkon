@@ -1,10 +1,12 @@
 /* The planet behind the page.
    A holographic wireframe globe (a cyan grid with bright nodes, coastlines traced in glowing gold, the far side
-   seen faintly through the near one, a blue rim and an ember atmosphere) travelling on a thin tilted orbit,
-   with a few faint stars far behind. One WebGL shader draws it all, no library.
-   Everything is driven by the scroll alone, with a heavy, capped follow; no frame is drawn while the page is still.
-   Through the page it is quiet so the copy leads. In the finale the orbit fades away, the planet leaves it for the
-   middle of the screen, brightens and settles under the SHERIKKON consulting mark as it rises. */
+   seen faintly through the near one, a blue rim and an ember atmosphere), with a few faint stars far behind.
+   One WebGL shader draws it all, no library.
+   Through the page it holds one place on the right, quiet so the copy leads, and turns like a desk globe pushed by
+   the scroll: the faster the page moves, the faster it spins, and it coasts to a stop when the page stops.
+   If the page has a finale stage (#finale with a mark), the planet moves to the middle there, grows, brightens and
+   settles under the mark; the page currently has none, so the planet keeps its place to the end.
+   (The shader can still draw an orbit ring; it is switched off.) */
 
 const VS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.0,1.0);}';
 const FS = `precision highp float;
@@ -53,6 +55,13 @@ vec3 stars(vec2 frag){
 }
 void main(){
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+  vec2 d = (frag - uC) / uR; d.y = -d.y;
+  float r2 = dot(d, d), rr = sqrt(r2);
+  vec3 bg = vec3(5.0, 7.0, 11.0) / 255.0;
+  // far from the globe, with no orbit and no stars to draw (the phone planet, the finale), there is nothing to work out
+  if (rr > 1.7 && uOrbitI < 0.0005 && uStarI < 0.0005) { gl_FragColor = vec4(bg, 1.0); return; }
+  vec3 back = vec3(0.0), front = vec3(0.0);
+  if (uOrbitI > 0.0005) {
   // the orbit: a still, tilted ellipse; y points down, so its lower half is the near side.
   // The distance to it is found by walking to the nearest point on the curve, so the line is one even width all round
   vec2 o = frag - uO;
@@ -69,10 +78,8 @@ void main(){
   vec3 ocol = mix(vec3(1.0, 0.56, 0.18), vec3(0.24, 0.6, 1.0), smoothstep(-0.9, 0.9, cos(phi + 0.6)));
   vec3 orbit = ocol * line * uOrbitI;
   float farSide = 1.0 - smoothstep(-0.18, 0.18, sin(phi));       // 1 on the far (upper) half
-  vec3 back = orbit * farSide * 0.42, front = orbit * (1.0 - farSide);
-
-  vec2 d = (frag - uC) / uR; d.y = -d.y;
-  float r2 = dot(d, d), rr = sqrt(r2);
+  back = orbit * farSide * 0.42; front = orbit * (1.0 - farSide);
+  }
   float px = 1.0 / uR;                                             // one screen pixel, in sphere radii
   float cover = r2 < 1.0 ? 1.0 - smoothstep(1.0 - px * 1.5, 1.0, rr) : 0.0;
   vec3 globe = vec3(0.0);
@@ -91,8 +98,9 @@ void main(){
   float halo = exp(-out1 * 10.0) * smoothstep(1.0 - px * 2.0, 1.0, rr);
   globe += (vec3(1.0, 0.42, 0.12) * (0.30 + 0.45 * clamp(-d.x, 0.0, 1.0)) * uGlow + vec3(0.20, 0.50, 1.00) * 0.16 * uGrid) * halo;
   // depth order: stars and the far half of the orbit behind the planet, the near half in front of it
-  vec3 col = (stars(frag) + back) * (1.0 - cover) + globe * uDim + front;
-  gl_FragColor = vec4(vec3(5.0, 7.0, 11.0) / 255.0 + col, 1.0);
+  vec3 sky = uStarI > 0.0005 ? stars(frag) : vec3(0.0);
+  vec3 col = (sky + back) * (1.0 - cover) + globe * uDim + front;
+  gl_FragColor = vec4(bg + col, 1.0);
 }`;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -101,7 +109,10 @@ const smooth = (p, a, b) => { const t = clamp((p - a) / (b - a), 0, 1); return t
 const DEG = Math.PI / 180;
 const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lite }){
+/* Phones and tablets get a calmer, much lighter planet: a small canvas that only holds the globe, in place in the
+   middle of the screen (no travel, no stars), softly blurred behind the text. It turns with the scroll like the
+   computer one, and brightens and settles under the mark in the finale just the same. */
+export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, miniQuery, lite }){
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -142,87 +153,43 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
   };
   img.src = new URL('./planet/coast.webp', import.meta.url).href;
 
-  let W = 1, H = 1, dpr = 1, narrow = false;
+  let W = 1, H = 1, dpr = 1, narrow = false, mini = false, mR = 1, mS = 1, mY = -1, mBlur = -1;
+  const MINI_BLUR = 7;   // css px of blur on the phone planet while it sits behind the text
   function layout(){
     W = innerWidth; H = innerHeight;
     narrow = narrowQuery.matches;
+    mini = !!(miniQuery && miniQuery.matches);
+    if (mini) {
+      // a square just big enough for the globe and its glow; its height never depends on the phone's address bar
+      const sH = screen && screen.height ? Math.min(H, screen.height) : H;
+      mR = Math.round(Math.min(W * 0.4, sH * 0.27, 260));
+      mS = Math.ceil(mR * 2.7);
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      const css = `inset:auto;left:50%;top:0;width:${mS}px;height:${mS}px;margin-left:${-mS / 2}px`;
+      if (canvas.dataset.mini !== css) { canvas.style.cssText = css; canvas.dataset.mini = css; mY = -1; mBlur = -1; }
+      const px = Math.round(mS * dpr);
+      if (canvas.width !== px) { canvas.width = canvas.height = px; }   // resizing clears it: only when the size really changes
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      draw(shown);
+      loop();
+      return;
+    }
+    canvas.style.cssText = ''; delete canvas.dataset.mini;
     // phones and weak devices draw fewer pixels; very large screens are capped too
     dpr = Math.min(devicePixelRatio || 1, lite || narrow ? 1.25 : 1.5);
     if (W * H * dpr * dpr > 3.2e6) dpr = Math.sqrt(3.2e6 / (W * H));
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     draw(shown);
+    loop();
   }
 
   const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const progress = () => clamp(scrollY / maxScroll(), 0, 1);
-  let shown = progress(), raf = null, last = 0, cache = { logo: -1, veil: -1 };
+  let shown = progress(), last = 0, cache = { logo: -1, veil: -1 };
 
-  // where on the orbit the planet is: one way round, no turning back. From the right (0) it goes over the far,
-  // upper side to the left by the middle of the page, then along the near, lower side to the front centre for
-  // the finale: two crossings in all, each one ease-in-out curve over a long stretch of the page
-  function angleAt(p){
-    const toLeft = easeIO(clamp((p - 0.06) / 0.44, 0, 1));        // 6% -> 50% of the page
-    const toFront = easeIO(clamp((p - 0.55) / 0.35, 0, 1));       // 55% -> 90%
-    return -Math.PI * toLeft - Math.PI / 2 * toFront;             // 0 right, -pi/2 far top, -pi left, -3pi/2 near bottom
-  }
-
-  function draw(p){
-    const still = reduceQuery.matches;
-    const q = still ? 0.3 : p;
-    // the finale: a long stage with a sticky screen. The planet comes to the middle, grows and brightens over the
-    // first 60% of it on an ease-in-out curve while the orbit fades away, and the mark rises last
-    const fr = finale ? finale.getBoundingClientRect() : null;
-    const fp = fr && fr.height ? clamp((H - fr.top) / fr.height, 0, 1) : smooth(q, 0.85, 1);
-    const end = still ? 0 : easeIO(clamp(fp / 0.6, 0, 1));
-    const markIn = easeIO(clamp((fp - 0.55) / 0.3, 0, 1));
-    // the turn: full pace through the page, slowing smoothly to a stop across the finale (continuous slope)
-    const f0 = fr && fr.height ? clamp((fr.top + scrollY - H) / maxScroll(), 0, 0.99) : 0.85;
-    const t = q < f0 ? q : f0 + (1 - f0) * ((q - f0) / (1 - f0) - Math.pow((q - f0) / (1 - f0), 2) / 2);
-    const yaw = 1.2 + t * Math.PI * 2 * 0.6;
-    const tilt = mix(10 + 24 * Math.sin(t * Math.PI * 2 * 0.4 + 0.5), 24, end) * DEG;
-    const roll = mix(12 * Math.sin(t * Math.PI * 2 * 0.3 + 1.9), 0, end) * DEG;
-
-    // the orbit through the page: wide on a desktop, narrower on a phone so it stays near the screen
-    const oTilt0 = -7 * DEG;
-    const O0 = { x: W / 2, y: H * 0.5 };
-    const a0 = narrow ? W * 0.26 : W * 0.31, b0 = narrow ? H * 0.07 : H * 0.15;
-    // the planet sits on it; nearer means a touch bigger and brighter, farther a touch smaller and dimmer
-    const th = still ? 0 : angleAt(q);
-    const ex = a0 * Math.cos(th), ey = b0 * Math.sin(th);
-    const onX = O0.x + ex * Math.cos(oTilt0) - ey * Math.sin(oTilt0);
-    const onY = O0.y + ex * Math.sin(oTilt0) + ey * Math.cos(oTilt0);
-    const depth = Math.sin(th);                                     // -1 far (top), +1 near (bottom)
-    const R0 = (narrow ? Math.min(W * 0.3, H * 0.2) : Math.min(W * 0.2, H * 0.3)) * (1 + 0.12 * depth);
-    const R1 = narrow ? Math.min(W * 0.36, H * 0.26) : Math.min(W * 0.27, H * 0.34);
-    const R = mix(R0, R1, end);
-    const lr = logo ? logo.getBoundingClientRect() : null;
-    const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
-    const cx = mix(onX, W / 2, end), cy = mix(onY, ly, end);
-    // light: quiet through the page so the copy leads, full in the finale.
-    // The orbit itself never moves; as the planet leaves it for the mark it simply fades away
-    const dim = mix((narrow ? 0.26 : 0.32) * (0.82 + 0.18 * (depth + 1) / 2), 1, end);
-    const orbitI = (narrow ? 0.16 : 0.22) * (1 - end);
-    const y = q * maxScroll();
-    gl.uniform2f(U.uRes, canvas.width, canvas.height);
-    gl.uniform1f(U.uDpr, dpr);
-    gl.uniform2f(U.uC, cx, cy);
-    gl.uniform1f(U.uR, R);
-    gl.uniform1f(U.uYaw, yaw);
-    gl.uniform1f(U.uTilt, tilt);
-    gl.uniform1f(U.uRoll, roll);
-    gl.uniform1f(U.uDim, dim);
-    gl.uniform1f(U.uGrid, mix(0.7, 1, end));
-    gl.uniform1f(U.uGlow, mix(0.45, 1, end));
-    gl.uniform2f(U.uO, O0.x, O0.y);
-    gl.uniform2f(U.uAB, a0, b0);
-    gl.uniform1f(U.uOTilt, oTilt0);
-    gl.uniform1f(U.uOrbitI, orbitI);
-    gl.uniform1f(U.uStarY, y * 0.04);                                // a slow parallax, far behind
-    gl.uniform1f(U.uStarCell, narrow ? 150 : 110);                   // fewer stars on a phone
-    gl.uniform1f(U.uStarI, mix(0.55, 0.85, end));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    // the veil that keeps the text column readable lifts for the finale
+  // the finale's mark and the reading veil, shared by both kinds of planet
+  function marks(fp, end, markIn, still){
     const veil = 1 - 0.9 * end;
     if (env && Math.abs(veil - cache.veil) > 0.005) { env.style.setProperty('--veil', veil.toFixed(3)); cache.veil = veil; }
     if (logo) {
@@ -234,35 +201,166 @@ export function start({ canvas, env, logo, finale, reduceQuery, narrowQuery, lit
       }
     }
   }
-  // the scroll sets a target; the planet eases to it and stops: no frame runs while the page is still
-  function frame(now){
-    raf = null;
-    const dt = Math.min(64, now - (last || now)); last = now;
+  // the phone planet: turns on its own clock, sits in the middle, rises to the mark in the finale
+  let spin = 0;
+  function drawMini(){
+    const still = reduceQuery.matches;
+    const fr = finale ? finale.getBoundingClientRect() : null;
+    const fp = fr && fr.height ? clamp((H - fr.top) / fr.height, 0, 1) : 0;   // no finale on the page: it keeps its place
+    const end = easeIO(clamp(fp / 0.6, 0, 1));
+    const markIn = easeIO(clamp((fp - 0.55) / 0.3, 0, 1));
+    const lr = logo ? logo.getBoundingClientRect() : null;
+    const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
+    const cy = Math.round(mix(H * 0.5, ly, end));
+    if (cy !== mY) { canvas.style.transform = `translate3d(0,${cy - mS / 2}px,0)`; mY = cy; }
+    // behind the text the globe is a soft blur, so it never competes with the words; it comes into focus for the mark
+    const blur = Math.round(MINI_BLUR * (1 - end) * 4) / 4;
+    if (blur !== mBlur) { canvas.style.filter = blur > 0 ? `blur(${blur}px)` : ''; mBlur = blur; }
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform2f(U.uC, mS / 2, mS / 2);
+    gl.uniform1f(U.uR, mR * mix(0.88, 1, end));
+    gl.uniform1f(U.uYaw, 1.2 + spin);
+    gl.uniform1f(U.uTilt, 22 * DEG);
+    gl.uniform1f(U.uRoll, mix(-8, 0, end) * DEG);
+    gl.uniform1f(U.uDim, mix(0.34, 1, end));
+    gl.uniform1f(U.uGrid, mix(0.75, 1, end));
+    gl.uniform1f(U.uGlow, mix(0.5, 1, end));
+    gl.uniform2f(U.uO, -9999, -9999);
+    gl.uniform2f(U.uAB, 1, 1);
+    gl.uniform1f(U.uOTilt, 0);
+    gl.uniform1f(U.uOrbitI, 0);
+    gl.uniform1f(U.uStarY, 0);
+    gl.uniform1f(U.uStarCell, 200);
+    gl.uniform1f(U.uStarI, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    marks(fp, end, markIn, still);
+  }
+  /* The spin works like a desk globe: the scroll gives it a push. The faster the page moves, the faster the globe
+     turns (down one way, up the other); when the page stops it keeps turning a little on its own momentum and comes
+     to rest. A still page draws nothing at all. */
+  const SPIN_K = 0.0012;     // radians of turn per pixel of scroll while the page moves (momentum adds a little after)
+  const SPIN_MAX = 0.008;    // the fastest it ever turns, in radians a millisecond
+  let vel = 0, pY = scrollY;
+  function stepSpin(dt){
+    const y = scrollY, dy = y - pY; pY = y;
+    const want = clamp((dy / Math.max(dt, 1)) * SPIN_K, -SPIN_MAX, SPIN_MAX);
+    // it catches the push quickly, and lets go slowly: that slow letting go is the momentum
+    const grab = want !== 0 && (Math.sign(want) !== Math.sign(vel) || Math.abs(want) > Math.abs(vel));
+    vel += (want - vel) * (1 - Math.pow(1 - (grab ? 0.3 : 0.022), dt / 16.667));
+    if (want === 0 && Math.abs(vel) < 3e-6) vel = 0;
+    spin += vel * dt;
+    return vel !== 0;
+  }
+
+  // the phone: draws only while the globe turns or the page has moved
+  let mRaf = null, mLast = 0, mDirty = false;
+  function miniFrame(now){
+    mRaf = null;
+    if (!mini || document.hidden) { mLast = 0; return; }
+    const dt = mLast ? Math.min(64, now - mLast) : 16.667; mLast = now;
+    let turning = false;
+    if (reduceQuery.matches) pY = scrollY; else turning = stepSpin(dt);
+    if (turning || mDirty) { mDirty = false; drawMini(); }
+    if (turning) mRaf = requestAnimationFrame(miniFrame); else mLast = 0;
+  }
+  // the computer: the same, plus the heavy follow that carries the stars and the finale with the scroll
+  let dRaf = null, dirty = false;
+  function deskFrame(now){
+    dRaf = null;
+    if (mini || document.hidden) { last = 0; return; }
+    const still = reduceQuery.matches;
+    const dt = last ? Math.min(64, now - last) : 16.667; last = now;
     const target = progress();
-    // heavy and unhurried: a slow follow (0.05 a frame at 60fps), and a speed limit, so a fast spin of the wheel
-    // never makes it jump; it just keeps gliding after the page has stopped
-    const k = 1 - Math.pow(1 - 0.05, dt / 16.667);
-    const cap = 0.0035 * dt / 16.667;
-    shown += clamp((target - shown) * k, -cap, cap);
-    if (Math.abs(target - shown) < 0.0002) shown = target;
-    draw(shown);
-    if (shown !== target) raf = requestAnimationFrame(frame); else last = 0;
+    let moved = false;
+    if (still) { moved = shown !== target; shown = target; pY = scrollY; }
+    else {
+      if (shown !== target) {
+        // heavy and unhurried: a slow follow (0.05 a frame at 60fps) and a speed limit, so a fast spin of the wheel never jumps
+        const k = 1 - Math.pow(1 - 0.05, dt / 16.667), cap = 0.0035 * dt / 16.667;
+        shown += clamp((target - shown) * k, -cap, cap);
+        if (Math.abs(target - shown) < 0.0002) shown = target;
+        moved = true;
+      }
+      if (stepSpin(dt)) moved = true;
+    }
+    if (moved || dirty) { dirty = false; draw(shown); }
+    if (moved) dRaf = requestAnimationFrame(deskFrame); else last = 0;
+  }
+  function loop(){
+    if (document.hidden) return;
+    if (mini) { if (mRaf === null) mRaf = requestAnimationFrame(miniFrame); }
+    else if (dRaf === null) dRaf = requestAnimationFrame(deskFrame);
+  }
+  const onVis = () => { if (!document.hidden) loop(); };
+  document.addEventListener('visibilitychange', onVis);
+
+  function draw(p){
+    if (mini) { drawMini(); return; }
+    const still = reduceQuery.matches;
+    // the finale: a long stage with a sticky screen. The planet leaves its place for the middle, grows and brightens
+    // over the first 60% of it on an ease-in-out curve, and the mark rises last
+    const fr = finale ? finale.getBoundingClientRect() : null;
+    const fp = fr && fr.height ? clamp((H - fr.top) / fr.height, 0, 1) : 0;   // no finale on the page: it keeps its place
+    const end = still ? 0 : easeIO(clamp(fp / 0.6, 0, 1));
+    const markIn = easeIO(clamp((fp - 0.55) / 0.3, 0, 1));
+    // through the page it holds one place, the right side the first screen leaves for it, and only turns
+    const yaw = 1.2 + spin;
+    const tilt = mix(18, 24, end) * DEG;
+    const roll = mix(10, 0, end) * DEG;
+    const onX = narrow ? W * 0.5 : W * 0.5 + W * 0.31 * Math.cos(-7 * DEG);
+    const onY = narrow ? H * 0.6 : H * 0.5 + W * 0.31 * Math.sin(-7 * DEG);
+    const R0 = narrow ? Math.min(W * 0.3, H * 0.2) : Math.min(W * 0.2, H * 0.3);
+    const R1 = narrow ? Math.min(W * 0.36, H * 0.26) : Math.min(W * 0.27, H * 0.34);
+    const R = mix(R0, R1, end);
+    const lr = logo ? logo.getBoundingClientRect() : null;
+    const ly = lr && lr.height ? clamp(lr.top + lr.height / 2, H * 0.3, H * 0.62) : H * 0.48;
+    const cx = mix(onX, W / 2, end), cy = mix(onY, ly, end);
+    // light: quiet through the page so the copy leads, full in the finale
+    const dim = mix(narrow ? 0.26 : 0.3, 1, end);
+    const y = p * maxScroll();
+    gl.uniform2f(U.uRes, canvas.width, canvas.height);
+    gl.uniform1f(U.uDpr, dpr);
+    gl.uniform2f(U.uC, cx, cy);
+    gl.uniform1f(U.uR, R);
+    gl.uniform1f(U.uYaw, yaw);
+    gl.uniform1f(U.uTilt, tilt);
+    gl.uniform1f(U.uRoll, roll);
+    gl.uniform1f(U.uDim, dim);
+    gl.uniform1f(U.uGrid, mix(0.7, 1, end));
+    gl.uniform1f(U.uGlow, mix(0.45, 1, end));
+    gl.uniform2f(U.uO, -9999, -9999);                                // no orbit any more
+    gl.uniform2f(U.uAB, 1, 1);
+    gl.uniform1f(U.uOTilt, 0);
+    gl.uniform1f(U.uOrbitI, 0);
+    gl.uniform1f(U.uStarY, y * 0.04);                                // a slow parallax, far behind
+    gl.uniform1f(U.uStarCell, narrow ? 150 : 110);                   // fewer stars on a phone
+    gl.uniform1f(U.uStarI, mix(0.55, 0.85, end));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // the veil that keeps the text column readable lifts for the finale
+    marks(fp, end, markIn, still);
   }
   function need(){
-    if (reduceQuery.matches) { shown = progress(); draw(shown); return; }   // reduced motion: the planet holds still, the mark just shows
-    if (raf === null) raf = requestAnimationFrame(frame);
+    if (mini) mDirty = true; else dirty = true;                               // the next frame picks the scroll up
+    loop();
   }
   const onScroll = () => need();
   let rsT = null;
   const onResize = () => { clearTimeout(rsT); rsT = setTimeout(layout, 120); };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onResize);
-  const onReduce = () => { shown = progress(); draw(shown); };
+  const onReduce = () => { shown = progress(); draw(shown); loop(); };
   reduceQuery.addEventListener('change', onReduce);
   layout();
   canvas.classList.add('on');
   return {
     refresh: need,
-    stop(){ removeEventListener('scroll', onScroll); removeEventListener('resize', onResize); reduceQuery.removeEventListener('change', onReduce); if (raf) cancelAnimationFrame(raf); raf = null; }
+    // the page jumped (a link on a touch screen): take the new place as the starting point, so it gives no spin
+    jumped(){ pY = scrollY; vel = 0; shown = progress(); need(); },
+    stop(){
+      removeEventListener('scroll', onScroll); removeEventListener('resize', onResize);
+      reduceQuery.removeEventListener('change', onReduce); document.removeEventListener('visibilitychange', onVis);
+      if (dRaf) cancelAnimationFrame(dRaf); if (mRaf) cancelAnimationFrame(mRaf); dRaf = mRaf = null;
+    }
   };
 }

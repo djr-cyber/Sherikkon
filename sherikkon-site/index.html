@@ -16,6 +16,8 @@
 <link rel="preload" href="assets/fonts/alegreya-sans-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alegreya-sans-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alegreya-sans-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/planet.js">
+<link rel="preload" href="assets/planet/coast.webp" as="image" type="image/webp" fetchpriority="low">
 <style>
 /* Alegreya Sans (SIL OFL), self-hosted: 3 weights x 4 subsets, the browser fetches only the subsets a page uses */
 @font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/alegreya-sans-400-cyrillic-ext.woff2) format("woff2");unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
@@ -357,13 +359,22 @@ html.cv-all main > .sec{content-visibility:visible}
 @keyframes ansin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 /* contact */
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(20px,3vw,40px);align-items:stretch}
-/* heading and intro run across the top; the contacts card and the form sit side by side, same top, same height */
-.contact > div:first-child{display:contents}
-.contact .h2,.contact .lede{grid-column:1 / -1}
-.contact .cinfo{grid-column:1;margin-top:clamp(24px,3vw,36px)}
-.contact .form{grid-column:2;margin-top:clamp(24px,3vw,36px);display:flex;flex-direction:column}
-.contact .form .social{margin-top:auto;padding-top:18px}
+/* one goal: the heading, then the form as the single card in the middle; the ways to reach us sit under it as a quiet strip */
+/* the request block: what we offer on the left (it stays in view), the form on the right, on one level */
+.contact{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(32px,5vw,84px);align-items:start}
+.ct-head{position:sticky;top:clamp(110px,14vh,150px)}
+.ct-head .h2{margin-top:0}
+.ct-head .social{margin-top:clamp(24px,3vw,36px)}
+.contact .form{margin:0;display:flex;flex-direction:column}
+@media (max-width:900px){
+  .contact{display:flex;flex-direction:column;gap:0}
+  .ct-head{display:contents}
+  .contact .form{order:2;margin-top:clamp(24px,5vw,36px)}
+  .ct-head .social{order:3;margin-top:18px;justify-content:center}
+}
+.form-h{margin:0 0 8px;font-size:clamp(22px,2vw,28px);line-height:1.2;font-weight:800;color:var(--ink)}
+.form .ci-lead{margin:0 0 26px}
+
 .direct{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .direct a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:500}
 .direct svg{width:20px;height:20px;color:var(--blue)}
@@ -395,7 +406,6 @@ html.cv-all main > .sec{content-visibility:visible}
 }
 @media (max-width:820px){
   .pains-grid,.steps,.promises,.projects,.plist,.faq,.contact,.results{grid-template-columns:1fr}
-  .contact .cinfo,.contact .form{grid-column:1}
   .reveal.in .pain.rv:nth-child(2),.reveal.in .pain.rv:nth-child(3){transform:none}
   .pains-foot{margin-top:40px}
   .steps{gap:34px;padding-left:96px}
@@ -515,7 +525,9 @@ html.cv-all main > .sec{content-visibility:visible}
 .person .role{margin:4px 0 0}
 .more{margin-top:auto;padding:14px 0 0;display:inline-flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;font-weight:500;font-size:15.5px;line-height:1.3;color:var(--blue);text-align:left;align-self:flex-start}
 .more i{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(9,84,134,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%23095486' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/13px no-repeat;transition:transform .45s var(--ease-out),background-color .3s}
-.more:hover i{transform:rotate(90deg);background-color:var(--accent-muted)}
+.more:hover i,.person:hover .more i{transform:rotate(90deg);background-color:var(--accent-muted)}
+.person{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.person:hover .more{color:var(--ink)}
 .bio-layer{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
 .bio-layer[hidden]{display:none}
 .bio-scrim{position:absolute;inset:0;background:rgba(11,43,69,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s var(--ease-out)}
@@ -550,11 +562,31 @@ html.bio-on body{overflow:hidden}
 .rs p{margin:0;color:var(--ink);line-height:1.6}
 
 /* ---------- contact ---------- */
-.cinfo{margin-top:28px;padding:clamp(22px,2.6vw,32px)}
-.cinfo h3{margin:0 0 6px;font-size:clamp(20px,1.8vw,24px);line-height:1.2;font-weight:800}
 .ci-lead{margin:0;color:var(--ink-2)}
-.ci-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:20px}
-.ci-grid h4{margin:0 0 6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:500}
+/* the ways to reach us: one roomy card, four columns split by thin lines, an icon over each */
+.ci-wrap{margin-top:clamp(56px,7vw,96px);scroll-margin-top:clamp(90px,11vh,120px)}
+.ci-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:clamp(28px,3.2vw,44px) 8px;list-style:none;border-radius:28px}
+.ci-card{padding:4px clamp(20px,2.4vw,34px);font-size:18px;line-height:1.45}
+.ci-card + .ci-card{border-left:1px solid rgba(150,200,240,.16)}
+.ci-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;margin-bottom:18px;color:var(--blue);background:rgba(95,163,207,.13);box-shadow:inset 0 0 0 1px rgba(150,200,240,.24)}
+.ci-ico svg{width:23px;height:23px}
+.ci-card a[href^="tel:"],.ci-card a[href^="mailto:"]{font-size:clamp(19px,1.5vw,21px);font-weight:800;color:var(--ink);letter-spacing:.01em}
+.ci-card a[href^="tel:"]{display:inline-block;padding:2px 0}
+@media (max-width:1000px){
+  .ci-grid{grid-template-columns:1fr 1fr;padding:6px}
+  .ci-card{padding:24px 26px}
+  .ci-card:nth-child(3){border-left:0}
+  .ci-card:nth-child(n+3){border-top:1px solid rgba(150,200,240,.16)}
+}
+@media (max-width:560px){
+  .ci-grid{grid-template-columns:1fr;padding:4px}
+  .ci-card{padding:20px 22px;display:grid;grid-template-columns:44px 1fr;column-gap:16px;align-items:start}
+  .ci-card > *:not(.ci-ico){grid-column:2}
+  .ci-ico{grid-row:1 / span 4;width:44px;height:44px;margin:0}
+  .ci-card + .ci-card{border-left:0;border-top:1px solid rgba(150,200,240,.16)}
+  .ci-card p{margin:0 0 4px}
+}
+.ci-grid h4{margin:0 0 8px;font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:500}
 .ci-grid p{margin:0 0 6px}
 .ci-grid a{text-decoration:none}
 .ci-grid a:hover{text-decoration:underline}
@@ -698,6 +730,314 @@ body{background:#05070B}
 .band .bs{margin-inline:auto}
 .band.b4 .bt{font-size:clamp(24px,2.6vw,40px);max-width:30ch;margin-inline:auto}
 .band.b4 .cta-row{justify-content:center}
+
+/* ================= the offer =================
+   The first screen says what is sold, to whom, what it gives, and the next step; three proof cards under it.
+   Text on the left; the planet starts on the right. */
+.offer{width:min(var(--wrap),100%);margin-inline:auto;text-align:left}
+.offer-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.offer-tags li{font-size:15px;font-weight:500;line-height:1.2;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(150,200,240,.25);color:var(--ink)}
+.offer-h{margin:0;font-weight:800;font-size:clamp(40px,5.2vw,84px);line-height:1;letter-spacing:-.02em;color:var(--ink);max-width:16ch;text-shadow:var(--halo)}
+.offer-sub{margin:22px 0 0;font-size:clamp(19px,1.6vw,24px);line-height:1.45;color:var(--ink-2);max-width:44ch;text-shadow:var(--halo)}
+.offer-lead{margin:30px 0 0;font-weight:800;font-size:clamp(19px,1.5vw,22px);line-height:1.3;color:var(--ink);max-width:40ch;text-shadow:var(--halo)}
+.offer .cta-row{margin-top:14px;justify-content:flex-start;opacity:1;transform:none}
+.offer-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:clamp(34px,6vh,56px) 0 0;padding:0;list-style:none;max-width:980px}
+.offer-proof li{position:relative;padding:18px 20px 20px;border-radius:22px}
+.proof-num{display:block;font-weight:800;font-size:clamp(30px,2.6vw,42px);line-height:1;letter-spacing:-.02em;color:var(--ink);margin-bottom:10px}
+.proof-num .acc{color:var(--accent)}
+.offer-proof p{margin:0;font-size:15.5px;line-height:1.4;color:var(--ink-2)}
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){.offer-proof{grid-template-columns:1fr}.offer-h{max-width:none}.offer .cta-row{flex-direction:column;align-items:stretch}}
+
+/* ================= no glare =================
+   The glass keeps its smoky, see-through body and its pale blue rim; every highlight is gone:
+   no light following the cursor, no white glints on the edges, no glossy sheen in the fill. */
+.glass::after{display:none}
+.glass{background:rgba(255,255,255,.045);background-color:rgba(10,15,24,.6);background-image:linear-gradient(rgba(255,255,255,.045),rgba(255,255,255,.045));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 24px 46px -18px rgba(0,0,0,.7)}
+.glass::before{background:rgba(150,200,240,.34)}
+.glass.tint-blue{background-color:rgba(10,15,24,.6);background-image:linear-gradient(rgba(70,140,200,.14),rgba(70,140,200,.14))}
+.nav.glass{background-color:rgba(7,11,18,.88);background-image:none}
+.sheet.glass{background-color:rgba(12,18,28,.9);background-image:none}
+.person .plate.glass{background-color:rgba(12,18,28,.78);background-image:none}
+.bio{background:rgba(13,19,29,.96)}
+.pcard .cap.glass{background-color:rgba(10,15,24,.84);background-image:none}
+.btn-accent{box-shadow:0 12px 28px -10px rgba(246,136,43,.6)}
+.nav-phone{background:rgba(255,255,255,.08)}
+.ph-ico{background:rgba(95,163,207,.22);box-shadow:none}
+.langs button[aria-pressed="true"]{background:rgba(255,255,255,.14);box-shadow:none}
+.res .fig.ico,.svc .ico,.dico,.dnum,.checks .tk,.bio-x{box-shadow:inset 0 0 0 1px rgba(150,200,240,.2)}
+.sico{background:rgba(246,136,43,.16);box-shadow:none}
+.tabs .pill{background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(150,200,240,.25)}
+
+/* «Заявка» in the menu: the one orange word, it leads to the form */
+.links a.nav-apply,.sheet a.nav-apply{color:var(--accent);font-weight:700}
+/* the first screen fits the screen it is on: on short laptop screens (720-800px tall) the heading and the gaps
+   follow the height too, so the three proof cards are never cut off by the fold */
+@media (min-width:761px){
+  .hero .stage{padding-top:clamp(92px,12vh,150px);padding-bottom:clamp(24px,5vh,72px)}
+  .offer-tags{margin-bottom:clamp(14px,2.4vh,22px)}
+  .offer-h{font-size:clamp(40px,min(5.2vw,8.6vh),84px)}
+  .offer-sub{margin-top:clamp(14px,2.4vh,22px)}
+  .offer-lead{margin-top:clamp(18px,3.2vh,30px)}
+  .offer-proof{margin-top:clamp(20px,4vh,56px)}
+}
+@media (min-width:761px) and (max-height:800px){.offer-proof li{padding:14px 18px 16px}.proof-num{margin-bottom:6px}}
+
+/* touch screens: the header is nearly opaque already, so the live blur behind it only costs scroll frames */
+@media (pointer: coarse){.nav.glass,.sheet.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(7,11,18,.95)}}
+
+/* ================= the phone version: the same content in fewer screens =================
+   Nothing is taken away. Long paragraphs show their first lines and open with «Подробнее»; stacks of big cards
+   become one compact card; photos sit in a row that swipes sideways. Computers keep the full layout. */
+.fold-btn{display:none}
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){
+  .sec{padding-block:56px}
+  .h2{font-size:clamp(30px,8.4vw,40px)}
+  /* folding */
+  .fold:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines,3);line-clamp:var(--lines,3);overflow:hidden}
+  .fold-btn{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 0;min-height:40px;background:none;border:0;color:var(--blue);font:inherit;font-size:16px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .fold-btn::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s var(--ease-out)}
+  .fold-btn[aria-expanded="true"]::after{transform:translateY(2px) rotate(-135deg)}
+  .fold-btn [data-t="ui.less"],.fold-btn[aria-expanded="true"] [data-t="ui.more"]{display:none}
+  .fold-btn[aria-expanded="true"] [data-t="ui.less"]{display:inline}
+  .fold-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+
+  /* first screen: the three figures in one card, figure on the left, its sentence on the right */
+  .offer-proof{gap:0;margin-top:26px}
+  .offer-proof li{display:grid;grid-template-columns:78px 1fr;align-items:center;column-gap:12px;padding:14px 16px;border-radius:0}
+  .offer-proof li:first-child{border-radius:20px 20px 0 0}
+  .offer-proof li:last-child{border-radius:0 0 20px 20px}
+  .offer-proof li + li{margin-top:-1px}
+  .proof-num{font-size:26px;margin:0}
+  .proof-num small{font-size:.6em}
+  .offer-proof p{font-size:15px;line-height:1.35}
+
+  /* pains: one card, a short list instead of the scroll stack */
+  .stack-gap,.stack-tail{display:none}
+  .stack{margin-top:22px}
+  .scard{position:relative;top:auto;min-height:0;display:grid;grid-template-columns:40px 1fr;align-items:center;gap:14px;padding:16px 18px;border-radius:0;transform:none!important;margin:0!important}
+  .scard.glass{opacity:1}
+  .scard:first-of-type{border-radius:22px 22px 0 0}
+  .scard:last-of-type{border-radius:0 0 22px 22px}
+  .scard + .stack-gap + .scard{margin-top:-1px!important}
+  .scard .sico{width:40px;height:40px;margin:0}
+  .scard .sico svg{width:20px;height:20px}
+  .scard .q{font-size:18px;line-height:1.3;opacity:1}
+  .verdict{margin-top:16px;padding:18px 20px;font-size:17.5px}
+
+  /* our solution: a tighter card, the four results two by two */
+  .sol{padding:22px 20px}
+  .sol .big{font-size:72px;margin-bottom:12px}
+  .checks{margin-top:18px;gap:10px}
+  .checks li{font-size:16.5px}
+  .res-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .res{padding:16px 14px;gap:8px}
+  .res .fig{font-size:34px}
+  .res .fig.ico{width:40px;height:40px}
+  .res p{font-size:14.5px;line-height:1.35}
+  .res-h{margin:26px 0 12px}
+
+  /* free consultation: one compact card, the benefits as a short list, then call and request */
+  #consult .wrap{padding:24px 20px;border-radius:26px;background:rgba(10,15,24,.78);box-shadow:inset 0 0 0 1px rgba(150,200,240,.22),0 24px 46px -18px rgba(0,0,0,.7)}
+  #consult .cs-h{margin-top:0;font-size:clamp(26px,7vw,32px)}
+  .deck{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  .dcard{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:0;background:none!important;box-shadow:none!important;transform:none!important;opacity:1!important}
+  .dcard::before{display:none}
+  .dcard .dico{width:34px;height:34px;flex:none}
+  .dcard .dico svg{width:18px;height:18px}
+  .dcard p{font-size:17.5px;font-weight:600}
+  .cs-call{margin-top:22px;flex-direction:column;align-items:stretch;gap:12px}
+  .cs-call .big-phone{justify-content:center;font-size:21px}
+  .cs-call .big-phone .ph-ico{width:42px;height:42px}
+  .cs-call p{max-width:none;font-size:16px;text-align:center}
+  .cs-call .btn{width:100%}
+
+  /* services: the long description of each service folds */
+  .panel{padding:20px 18px}
+  .pane .short{font-size:18.5px}
+  .pane .fold{margin-bottom:0}
+  .pane .fold-btn{margin:2px 0 14px}
+  .note{padding:20px 18px}
+
+  /* team: two by two, smaller photos */
+  .team{grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+  .person .ph{aspect-ratio:1/1}
+  .person .plate{margin:-30px 6px 0;padding:10px 12px 12px;border-radius:16px}
+  .person h4{font-size:16.5px}
+  .person .role{font-size:11px;letter-spacing:.08em}
+  .person .more{padding-top:8px;font-size:13.5px;gap:6px}
+
+  /* direction: icon beside the title, the text folds to two lines */
+  .dirs{gap:10px;margin-top:22px}
+  .dir{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:start;padding:18px}
+  .dir .dnum{grid-row:1 / span 3;width:44px;height:44px}
+  .dir h3{margin:6px 0 6px;font-size:21px}
+  .dir p{--lines:2;font-size:16px}
+  .dir > :not(.dnum){grid-column:2}
+
+  /* three reasons: each one folds to three lines */
+  .rs-list{gap:10px}
+  .rs{padding:18px;gap:8px 14px}
+  .rs > .fold-btn{grid-column:-2 / -1;justify-self:start;margin-top:0}
+
+  /* projects: the photos swipe sideways, the other projects are one list */
+  .projects{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -16px 0;padding:0 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .projects::-webkit-scrollbar{display:none}
+  .pcard,.pcard.big{flex:0 0 86%;min-height:290px;scroll-snap-align:center}
+  .pcard .cap,.pcard.big .cap{font-size:15.5px;padding:12px 14px;left:10px;right:10px;bottom:10px;border-radius:14px}
+  .pdots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+  .pdots i{width:7px;height:7px;border-radius:50%;background:rgba(150,200,240,.3);transition:background-color .25s,transform .25s}
+  .pdots i.on{background:var(--accent);transform:scale(1.25)}
+  .plist{grid-template-columns:1fr;gap:0;margin-top:18px}
+  .plist li{padding:14px 18px;border-radius:0;font-size:16px;line-height:1.35}
+  .plist li:first-child{border-radius:20px 20px 0 0}
+  .plist li:last-child{border-radius:0 0 20px 20px}
+  .plist li + li{margin-top:-1px}
+}
+.pdots{display:none}
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){.pdots{display:flex}}
+
+/* on a phone everything sits on the centre line (the computer keeps its left-aligned columns).
+   Rows that pair an icon with text stack the icon above the words, so every line still starts and ends evenly.
+   Form labels stay over their fields, as people expect when they type. */
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){
+  main .wrap,.offer,.foot{text-align:center}
+  .h2,.lede,.offer-h,.offer-sub,.offer-lead,.h3,.res-h{margin-inline:auto}
+  .offer-tags,.offer .cta-row,.chips,.social,.ct-head .social,.foot,.foot-social{justify-content:center}
+  .foot{flex-direction:column}
+
+  .offer-proof li{grid-template-columns:1fr;justify-items:center;row-gap:4px;padding:14px 18px}
+  .scard{grid-template-columns:1fr;justify-items:center;gap:8px;padding:18px 20px}
+  .sol .big{display:flex;justify-content:center}
+  .checks{justify-items:center}
+  .checks li{flex-direction:column;align-items:center;gap:6px}
+  .res{align-items:center}
+  .res .fig{display:flex;justify-content:center}
+  .cs-sub{justify-content:center}
+  .cs-sub::after{display:none}
+  .deck{justify-items:center}
+  .dcard{flex-direction:column;gap:8px}
+  .person .plate{align-items:center}
+  .person .more{justify-content:center}
+  .dir{display:flex;flex-direction:column;align-items:center}
+  .dir .dnum{margin:0 auto}
+  .rs{grid-template-columns:1fr;justify-items:center}
+  .rs > .fold-btn{grid-column:1;justify-self:center}
+  .rs-i{min-width:0}
+  .ci-card{display:flex;flex-direction:column;align-items:center}
+  .ci-ico{margin:0 0 12px}
+  .field{text-align:left}
+}
+
+/* a phone on its side: a slimmer header, so the page keeps most of the low screen; the wide column keeps
+   buttons and photos at a comfortable size instead of stretching them across */
+@media (pointer:coarse) and (max-height:500px){
+  .nav{top:6px;padding-top:4px;padding-bottom:4px}
+  .brand svg{width:50px}
+  .brand b{font-size:16px}
+  .brand small{font-size:9.5px}
+  .nav-phone,.menu-btn,.langs button{min-height:38px}
+  .menu-btn{width:38px;height:38px}
+  .hero .stage{padding-top:72px;padding-bottom:28px}
+  .offer .cta-row{max-width:460px;margin-inline:auto}
+  .pcard,.pcard.big{flex-basis:min(86%,440px);min-height:240px}
+  .team{grid-template-columns:repeat(4,1fr)}
+  .contact .form,#consult .wrap{max-width:620px;margin-inline:auto}
+  #consult .wrap{width:calc(100% - 32px)}
+}
+
+/* touch screens: a link to a place on the page fades the page out, jumps, and fades it back in; no long scroll */
+main,.foot{transition:opacity .5s cubic-bezier(.22,.61,.36,1)}
+html.jumping main,html.jumping .foot{opacity:0;transition:opacity .22s ease-in}
+
+.lead-fields{display:flex;flex-direction:column}
+
+/* the hint over a phone number on a computer: "copy", then "number copied" */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tip{position:fixed;left:0;top:0;z-index:300;padding:7px 13px;border-radius:11px;background:#0F1824;color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(150,200,240,.32),0 12px 26px -10px rgba(0,0,0,.8);opacity:0;transform:translate(-50%,calc(-100% + 4px));transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+.tip.below{transform:translate(-50%,-4px)}
+.tip.on{opacity:1;transform:translate(-50%,-100%)}
+.tip.on.below{transform:translate(-50%,0)}
+.tip.ok{color:#0B1118;background:var(--accent);box-shadow:0 12px 26px -10px rgba(246,136,43,.6)}
+.tip.ok::before{content:"✓ ";font-weight:800}
+
+/* the form card is denser than the rest of the glass, so the planet never shows through the fields */
+#contact .form.glass,#contact .ci-grid.glass{background-color:rgba(10,15,24,.86)}
+
+/* ================= fields that read as fields =================
+   A lighter fill and a clear pale-blue edge, brighter on hover; while typing the edge turns brand orange with a soft glow.
+   Labels are brighter. The phone button gets the same clear edge, so it reads as a button, not a shadow. */
+.field span{color:#D5DEE8;font-size:15.5px}
+.field input,.field textarea{background:rgba(255,255,255,.14);border:2px solid rgba(150,200,240,.7);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:border-color .25s var(--ease-out),background-color .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.field input:hover,.field textarea:hover{border-color:rgba(180,222,250,.95);background:rgba(255,255,255,.17)}
+.field input:focus,.field textarea:focus{border-color:var(--accent);background:rgba(255,255,255,.15);box-shadow:0 0 0 4px rgba(246,136,43,.25),0 0 18px rgba(246,136,43,.25)}
+.btn-glass{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(150,200,240,.7),0 10px 24px -12px rgba(0,0,0,.7)}
+.btn-glass::before{display:none}
+.btn-glass:hover{background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1.5px rgba(180,220,250,.9),0 10px 24px -12px rgba(0,0,0,.7)}
+
+/* ================= reading comfort =================
+   Measured, then tuned: text that wraps gets room between its lines (1.4 and up for running text, about 1.15 for
+   big headings); no paragraph runs past about 75 characters a line; nothing a person reads is under 12px;
+   headings break into even lines and paragraphs never end on a single short word. */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.h2,.h3,.offer-h,.form-h,.res-h,.note h3,.dir h3,.person h4,.cs-h,.scard .q,.dcard p,.pane .short{text-wrap:balance}
+p,li,dd,figcaption{text-wrap:pretty}
+.btn{line-height:1.25;text-align:center}
+.offer-lead{line-height:1.38}
+.pane .short{line-height:1.42}
+.pane p{max-width:72ch}
+.chips li{line-height:1.3}
+.pcard .cap{line-height:1.35}
+.note h3{line-height:1.2}
+.verdict{max-width:900px;line-height:1.38}
+.person h4{line-height:1.2}
+.res p{line-height:1.45}
+.form-h{line-height:1.25}
+.ci-card a[href^="tel:"],.big-phone,.nav-phone .ph-num,.proof-num{font-variant-numeric:tabular-nums lining-nums}
+/* a little less empty room between blocks on big screens: the page flows instead of pausing */
+@media (min-width:761px){.sec{padding-block:clamp(80px,8.5vw,136px)}}
+
+@media (max-width:760px), (pointer:coarse) and (max-height:500px){
+  .scard .q{line-height:1.38}
+  .checks li{line-height:1.42}
+  .res p{font-size:15px}
+  .person .role{font-size:12px}
+  .plist li{line-height:1.42}
+}
+
+/* the smallest phones (about 320-360px wide): the header keeps every control inside its pill */
+@media (max-width:360px){
+  .nav{gap:4px;padding-left:10px;padding-right:6px}
+  .brand svg{width:44px}
+  .langs{padding:2px}
+  .langs button{min-width:30px;padding:4px 3px;font-size:13px}
+  .nav-phone,.menu-btn{width:40px;height:40px;min-height:40px}
+  .nav-phone{padding:0;justify-content:center}
+}
+/* short phones (an SE-sized screen): the first screen tightens so the main button is in view without scrolling */
+@media (max-width:760px) and (max-height:700px){
+  .hero .stage{padding-top:84px}
+  .offer-tags{margin-bottom:12px;gap:6px}
+  .offer-tags li{font-size:13.5px;padding:5px 11px}
+  .offer-h{font-size:clamp(28px,8.6vw,34px)}
+  .offer-sub{margin-top:12px;font-size:16.5px;line-height:1.45}
+  .offer-lead{margin-top:14px;font-size:16.5px}
+}
+
+/* touch screens: everything a finger aims at is at least 44px tall, and a press shows itself */
+@media (pointer:coarse){
+  a,button,summary,label{-webkit-tap-highlight-color:transparent}
+  .btn,.social a,.more,.fold-btn,.tab,.ci-link,.foot-social a{transition:transform .12s ease-out,background-color .2s,opacity .2s}
+  .btn:active,.social a:active,.big-phone:active,.nav-phone:active{transform:scale(.97)}
+  .more:active,.fold-btn:active,.ci-link:active,.foot-social a:active{opacity:.6}
+  .langs button{min-height:40px}
+  .more{min-height:44px;padding-top:6px}
+  .ci-card a[href^="tel:"],.ci-card a[href^="mailto:"],.ci-link{display:inline-flex;align-items:center;min-height:44px}
+  .ci-card p{margin-bottom:0}
+  .foot-social a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
+  .brand{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -730,10 +1070,11 @@ body{background:#05070B}
     </a>
     <div class="links">
       <a href="#top" data-t="nav.home">Главная</a>
-      <a href="#about" data-t="nav.about">О нас</a>
       <a href="#services" data-t="nav.services">Услуги</a>
+      <a href="#about" data-t="nav.about">О нас</a>
       <a href="#projects" data-t="nav.projects">Проекты</a>
-      <a href="#contact" data-t="nav.contacts">Контакты</a>
+      <a class="nav-apply" href="#contact" data-t="nav.apply">Заявка</a>
+      <a href="#contacts" data-t="nav.contacts">Контакты</a>
     </div>
     <a class="nav-phone glass" href="tel:+998901753420" aria-label="+998 90 175 3420">
       <span class="ph-ico glass" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="wave w2" d="M13 2a9 9 0 0 1 9 9"/><path class="wave w1" d="M13 6a5 5 0 0 1 5 5"/><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg></span>
@@ -748,10 +1089,11 @@ body{background:#05070B}
   </nav>
   <div class="sheet glass" id="sheet">
     <a href="#top" data-t="nav.home">Главная</a>
-    <a href="#about" data-t="nav.about">О нас</a>
     <a href="#services" data-t="nav.services">Услуги</a>
+    <a href="#about" data-t="nav.about">О нас</a>
     <a href="#projects" data-t="nav.projects">Проекты</a>
-    <a href="#contact" data-t="nav.contacts">Контакты</a>
+    <a class="nav-apply" href="#contact" data-t="nav.apply">Заявка</a>
+    <a href="#contacts" data-t="nav.contacts">Контакты</a>
     <a href="tel:+998901753420">+998 90 175 3420</a>
   </div>
 </header>
@@ -759,18 +1101,20 @@ body{background:#05070B}
 <main id="main" tabindex="-1">
   <section class="hero" id="top" aria-label="Sherikkon Consulting">
     <div class="stage">
-      <div class="bands">
-        <div class="band b1 fx-scatter" data-a="0" data-b=".36" data-ramp=".06" data-fade=".05">
-          <h1 class="bt split" data-t="h.t1">10+ лет опыта работы с малым и средним бизнесом</h1>
-          <p class="bs" data-t="h.s1">Обеспечьте стабильный рост и эффективность вашего бизнеса благодаря нашему опыту и профессионализму</p>
+      <div class="offer">
+        <ul class="offer-tags" data-t-aria="nav.services" aria-label="Услуги"><li data-t="sv.1t">Тренинги</li><li data-t="sv.2t">Коучинг</li><li data-t="sv.3t">Оценка бизнеса</li><li data-t="sv.4t">Спикеры и презентации</li></ul>
+        <h1 class="offer-h" data-t="ab.h">Консалтинг для малого и среднего бизнеса</h1>
+        <p class="offer-sub" data-t="h.s1">Обеспечьте стабильный рост и эффективность вашего бизнеса благодаря нашему опыту и профессионализму</p>
+        <p class="offer-lead" data-t="h.t4">Начните развитие вашего бизнеса с бесплатной консультации</p>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="#leadFields" data-t="h.cta">Получить бесплатную консультацию</a>
+          <a class="btn btn-glass glass" href="tel:+998901753420">+998 90 175 3420</a>
         </div>
-        <div class="band b4 fx-rise" data-a=".6" data-b="1" data-ramp=".2" data-fade=".07">
-          <p class="bt split" data-t="h.t4">Начните развитие вашего бизнеса с бесплатной консультации</p>
-          <div class="cta-row">
-            <a class="btn btn-accent" href="#contact" data-t="h.cta">Получить бесплатную консультацию</a>
-            <a class="btn btn-glass glass" href="tel:+998901753420">+998 90 175 3420</a>
-          </div>
-        </div>
+        <ul class="offer-proof">
+          <li class="glass"><span class="proof-num" aria-hidden="true"></span><p data-t="h.t1">10+ лет опыта работы с малым и средним бизнесом</p></li>
+          <li class="glass" data-plus="1"><span class="proof-num" aria-hidden="true"></span><p data-t="x.r1">Увеличение доходов на 25% в первые 6 месяцев сотрудничества</p></li>
+          <li class="glass" data-unit="x.hrs"><span class="proof-num" aria-hidden="true"></span><p data-t="x.r2">Оптимизация бизнес-процессов, что сэкономит вам до 20 часов в неделю</p></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -854,7 +1198,7 @@ body{background:#05070B}
           <span>+998 (90) 175 3420</span>
         </a>
         <p data-t="cs.call">Позвоните или оставьте номер телефона и мы с вами свяжемся</p>
-        <a class="btn btn-accent" href="#contact" data-t="h.cta">Получить бесплатную консультацию</a>
+        <a class="btn btn-accent" href="#leadFields" data-t="h.cta">Получить бесплатную консультацию</a>
       </div>
     </div>
   </section>
@@ -946,7 +1290,7 @@ body{background:#05070B}
       <div class="projects">
         <figure class="pcard big rv" style="--i:2"><img src="assets/img/project-alpha.webp" width="1040" height="585" alt="" loading="lazy" decoding="async"><figcaption class="cap glass" data-t="pr.1"></figcaption></figure>
         <figure class="pcard rv" style="--i:3"><img src="assets/img/project-values.webp" width="800" height="450" alt="" loading="lazy" decoding="async"><figcaption class="cap glass" data-t="pr.2"></figcaption></figure>
-        <figure class="pcard rv" style="--i:4"><img src="assets/img/project-hvac-women.jpg" width="800" height="450" alt="" loading="lazy" decoding="async"><figcaption class="cap glass" data-t="pr.3"></figcaption></figure>
+        <figure class="pcard rv" style="--i:4"><img src="assets/img/project-hvac-women.webp" width="800" height="450" alt="" loading="lazy" decoding="async"><figcaption class="cap glass" data-t="pr.3"></figcaption></figure>
       </div>
       <ul class="plist">
         <li class="glass rv" style="--i:2"><span data-t="pr.4"></span></li>
@@ -959,34 +1303,33 @@ body{background:#05070B}
 
   <section class="sec reveal" id="contact" aria-labelledby="ct-h">
     <div class="wrap contact">
-      <div>
+      <div class="ct-head">
         <h2 class="h2 rv" id="ct-h" data-t="ct.h">Ваш уникальный путь к успеху</h2>
         <p class="lede rv" style="--i:1" data-t="ct.p"></p>
-        <div class="cinfo glass rv" style="--i:2">
-          <h3 data-t="ci.h"></h3>
-          <p class="ci-lead" data-t="ci.p"></p>
-          <div class="ci-grid">
-            <div><h4 data-t="ci.addrH">Адрес</h4><p data-t="ci.addr"></p><a class="ci-link" href="https://yandex.uz/maps/10335/tashkent/?ll=69.209252%2C41.282768&amp;mode=search&amp;sll=69.208917%2C41.282833&amp;text=41.282833%2C69.208917&amp;z=19.88" target="_blank" rel="noopener" data-t="ci.map"></a></div>
-            <div><h4 data-t="ci.telH">Телефон</h4><p class="ci-sub" data-t="ci.mob"></p><p><a href="tel:+998998053420" data-t="ci.tel1"></a><br><a href="tel:+998901753420" data-t="ci.tel2"></a></p></div>
-            <div><h4 data-t="ci.hoursH">График работы</h4><p><span data-t="ci.d1"></span><br><b data-t="ci.h1"></b></p><p><span data-t="ci.d2"></span><br><b data-t="ci.h2"></b></p></div>
-            <div><h4 data-t="ci.emailH">Email</h4><p class="ci-sub" data-t="ci.office"></p><p><a href="mailto:info@sherikkon.uz">info@sherikkon.uz</a></p></div>
-          </div>
+        <div class="social rv" style="--i:2">
+          <a class="glass" href="https://t.me/farhod_djabbarov" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 4.3L18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 13 2 11.6c-1-.3-1-1 .2-1.5L20.1 3.2c.8-.3 1.6.2 1.4 1.1z"/></svg>Telegram</a>
+          <a class="glass" href="https://wa.me/+998901753420" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 003.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1012 2.2zm0 17.7c-1.5 0-2.9-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.1 5.1 0 001.1 2.7 11.7 11.7 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.2l-.5-.3z"/></svg>WhatsApp</a>
         </div>
       </div>
       <form class="form glass rv" style="--i:2" id="leadForm">
+        <h3 class="form-h" data-t="ci.h"></h3>
+        <p class="ci-lead" data-t="ci.p"></p>
+        <div class="lead-fields" id="leadFields" data-center>
         <label class="field"><span data-t="f.name">ФИО *</span><input name="name" autocomplete="name" required></label>
         <label class="field"><span data-t="f.phone">Номер телефона *</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
         <label class="field"><span data-t="f.email">Email *</span><input name="email" type="email" autocomplete="email" required></label>
         <button class="btn btn-accent" type="submit" data-t="f.send">Отправить</button>
-        <div class="social">
-          <a class="glass" href="https://t.me/farhod_djabbarov" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 4.3L18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 13 2 11.6c-1-.3-1-1 .2-1.5L20.1 3.2c.8-.3 1.6.2 1.4 1.1z"/></svg>Telegram</a>
-          <a class="glass" href="https://wa.me/+998901753420" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 003.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1012 2.2zm0 17.7c-1.5 0-2.9-.4-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.1 5.1 0 001.1 2.7 11.7 11.7 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.2l-.5-.3z"/></svg>WhatsApp</a>
         </div>
       </form>
     </div>
-  </section>
-  <section class="finale" id="finale" aria-label="Sherikkon Consulting">
-    <div class="finale-stage"><div class="planet-logo" id="planetLogo"><b>SHERIKKON</b><span>consulting</span></div></div>
+    <div class="wrap ci-wrap" id="contacts">
+      <ul class="ci-grid glass rv" style="--i:1" data-t-aria="nav.contacts" aria-label="Контакты">
+        <li class="ci-card"><span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><h4 data-t="ci.addrH">Адрес</h4><p data-t="ci.addr"></p><a class="ci-link" href="https://yandex.uz/maps/10335/tashkent/?ll=69.209252%2C41.282768&amp;mode=search&amp;sll=69.208917%2C41.282833&amp;text=41.282833%2C69.208917&amp;z=19.88" target="_blank" rel="noopener" data-t="ci.map"></a></li>
+        <li class="ci-card"><span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.3a11 11 0 0 0 5.3 5.3l1.3-2.1 4.2 1.6V17a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 3 5.7a2 2 0 0 1 2-2.2z"/></svg></span><h4 data-t="ci.telH">Телефон</h4><p class="ci-sub" data-t="ci.mob"></p><p><a href="tel:+998998053420" data-t="ci.tel1"></a><br><a href="tel:+998901753420" data-t="ci.tel2"></a></p></li>
+        <li class="ci-card"><span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h4 data-t="ci.hoursH">График работы</h4><p><span data-t="ci.d1"></span><br><b data-t="ci.h1"></b></p><p><span data-t="ci.d2"></span><br><b data-t="ci.h2"></b></p></li>
+        <li class="ci-card"><span class="ci-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 5.5L19.5 7"/></svg></span><h4 data-t="ci.emailH">Email</h4><p class="ci-sub" data-t="ci.office"></p><p><a href="mailto:info@sherikkon.uz">info@sherikkon.uz</a></p></li>
+      </ul>
+    </div>
   </section>
 </main>
 
@@ -1009,6 +1352,8 @@ const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const LITE = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 ||
   (navigator.deviceMemory || 8) <= 4 || !!(navigator.connection && navigator.connection.saveData);
 let smoothOn = false;   // set by the smooth scroller below
+const PHONE = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
+const DESK = matchMedia('(hover: hover) and (pointer: fine)');   // a mouse: the full motion; touch screens get the calm version   // the phone layout: compact blocks, folded texts, no scroll stacks
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 function rng(seed){ let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 
@@ -1018,7 +1363,7 @@ ru: {
   _title:'Консалтинг и Тренинги для Бизнеса | Sherikkon Consulting',
   _desc:'Профессиональные услуги консалтинга, корпоративные тренинги и разработку бизнес-стратегий для бизнеса. Работаем на узб, рус, тадж, анг языках',
   skip:'Перейти к содержимому', 'nav.menu':'Меню', 'bio.close':'Закрыть',
-  'nav.home':'Главная','nav.about':'О нас','nav.services':'Услуги','nav.projects':'Проекты','nav.contacts':'Контакты',
+  'nav.home':'Главная','nav.about':'О нас','nav.services':'Услуги','nav.projects':'Проекты','nav.contacts':'Контакты','nav.apply':'Заявка','tel.copy':'Скопировать','tel.copied':'Номер скопирован','ui.more':'Подробнее','ui.less':'Свернуть',
   'h.t1':'10+ лет опыта работы с малым и средним бизнесом','h.s1':'Обеспечьте стабильный рост и эффективность вашего бизнеса благодаря нашему опыту и профессионализму',
   'h.t4':'Начните развитие вашего бизнеса с бесплатной консультации','h.cta':'Получить бесплатную консультацию',
   'p.h':'Стремитесь вывести бизнес на новый уровень, но не знаете с чего начать?','p.lede':'Если у вас нет четкого плана, это может привести к серьёзным проблемам:',
@@ -1083,7 +1428,7 @@ en: {
   _title:'Consulting and Training for Business | Sherikkon Consulting',
   _desc:'Professional consulting services, corporate trainings and development of business strategies for business. We work in Uz, Rus, Tajik and Eng',
   skip:'Skip to content', 'nav.menu':'Menu', 'bio.close':'Close',
-  'nav.home':'Home','nav.about':'About us','nav.services':'Services','nav.projects':'Projects','nav.contacts':'Contacts',
+  'nav.home':'Home','nav.about':'About us','nav.services':'Services','nav.projects':'Projects','nav.contacts':'Contacts','nav.apply':'Request','tel.copy':'Copy','tel.copied':'Number copied','ui.more':'Read more','ui.less':'Show less',
   'h.t1':'10+ years of experience working with small and medium-sized businesses','h.s1':'Ensure stable growth and efficiency for your business with our experience and professionalism.',
   'h.t4':'Start developing your business with a free consultation','h.cta':'Start',
   'p.h':'Struggling to take your business to the next level but don’t know where to start?','p.lede':'Without a clear plan, this can quickly turn into a real challenge:',
@@ -1148,7 +1493,7 @@ uz: {
   _title:'Biznes uchun konsalting va treninglar / Sherikkon konsalting',
   _desc:'Professional konsalting xizmatlari, korporativ treninglar va biznes uchun biznes strategiyasini ishlab chiqish. Biz o\'zbek, rus, toj, ang tillarida ishlaymiz',
   skip:'Asosiy qismga oʻtish', 'nav.menu':'Menyu', 'bio.close':'Yopish',
-  'nav.home':'Asosiy','nav.about':'Biz','nav.services':'Xizmatlar','nav.projects':'Loyihalar','nav.contacts':'Kontaktlar',
+  'nav.home':'Asosiy','nav.about':'Biz','nav.services':'Xizmatlar','nav.projects':'Loyihalar','nav.contacts':'Kontaktlar','nav.apply':'Ariza','tel.copy':'Nusxalash','tel.copied':'Raqam nusxalandi','ui.more':'Batafsil','ui.less':'Yig’ish',
   'h.t1':'10+ yillik kichik va o‘rta biznes bilan ishlash tajribasi','h.s1':'Biznesingiz uchun barqaror o‘sish va samaradorlikni bizning tajribamiz va professionallik orqali ta’minlang',
   'h.t4':'Biznesingizni rivojlantirishni bepul konsultatsiya bilan boshlang','h.cta':'Bepul maslahat oling',
   'p.h':'Biznesingizni yangi bosqichga olib chiqmoqchimisiz, ammo qayerdan boshlashni bilmayapsizmi?','p.lede':'Agar sizda aniq reja bo‘lmasa, bu tezda jiddiy muammoga aylanishi mumkin:',
@@ -1228,6 +1573,7 @@ function applyLang(l){
   $$('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   splitBands();
   splitLight();
+  fillProof();
   store.set('sk-lang', l);
   const u = new URL(location.href);
   if (l === 'ru') u.searchParams.delete('lang'); else u.searchParams.set('lang', l);
@@ -1383,7 +1729,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     if (tilts.size) tRaf = requestAnimationFrame(tiltTick); else { tRaf = null; tLast = 0; }
   };
   // every glass card answers the pointer the same way the "3 reasons" cards do
-  const SEL = '.res, .sol, .dir, .rs, .person, .note, .scard, .verdict, .dcard, .panel, .tabs, .pcard, .plist li, .cinfo, .form, .big-phone';
+  const SEL = '.res, .sol, .dir, .rs, .person, .note, .scard, .verdict, .dcard, .panel, .tabs, .pcard, .plist li, .ci-grid, .form, .big-phone';
   // the page moves under a still pointer while scrolling: let every card settle back instead of staying tilted
   addEventListener('scroll', () => {
     let any = false;
@@ -1424,7 +1770,7 @@ function layoutDeck(){
 const DECK_TILT = [[-16, -62], [5, 0], [18, 62]];   // [rotateZ, rotateY] of each card while stacked
 function renderDeck(){
   let q;
-  if (deckPinned) q = 1;
+  if (deckPinned || PHONE.matches) q = 1;                         // flat on a phone
   else { const r = deck.getBoundingClientRect(); q = clamp((innerHeight * 1.02 - r.top) / (innerHeight * 0.62), 0, 1); }
   if (Math.abs(q - deckQ) < 0.002 && q !== 1 && q !== 0) return;
   deckQ = q;
@@ -1517,7 +1863,8 @@ function closeBio(){
   if (bioOpener) { bioOpener.setAttribute('aria-expanded', 'false'); bioOpener.focus({ preventScroll: true }); }
   bioCloseT = setTimeout(() => { bioLayer.hidden = true; }, 420);
 }
-$$('.person .more').forEach(btn => btn.addEventListener('click', () => openBio(btn.closest('.person'), btn)));
+// the whole card opens the bio (photo, name, anywhere), not only the + button; the button stays for keyboards and screen readers
+$$('.person').forEach(card => { const btn = $('.more', card); card.addEventListener('click', () => openBio(card, btn)); });
 $$('[data-close]', bioLayer).forEach(el => el.addEventListener('click', closeBio));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBio(); });
 bioLayer.addEventListener('keydown', e => {   // keep Tab inside the sheet while it is open
@@ -1534,6 +1881,7 @@ const scards = $$('.scard');
 let stackOn = false, stackRaf = null;
 const stackState = scards.map(() => ({ s: -1, d: -1 }));
 function renderStack(){
+  if (PHONE.matches) return;                                     // the phone shows the pains as a flat list
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const range = innerHeight * 0.45;
   const p = scards.map(c => {
@@ -1553,6 +1901,7 @@ function renderStack(){
 // A sticky card lets go when its box reaches the end of the stack. Pad each card's bottom so all of them
 // reach that end at the same moment: the pile leaves as one piece instead of the lower cards flying off first.
 function layoutStack(){
+  if (PHONE.matches) { scards.forEach(c => { c.style.marginBottom = ''; c.style.transform = ''; c.style.setProperty('--d', '0'); }); return; }
   const bottoms = scards.map(c => { c.style.marginBottom = ''; return (parseFloat(getComputedStyle(c).top) || 0) + c.offsetHeight; });
   const max = Math.max(...bottoms);
   scards.forEach((c, i) => { c.style.marginBottom = (max - bottoms[i]).toFixed(1) + 'px'; });
@@ -1595,14 +1944,14 @@ function sTick(now){
   const dt = Math.min(64, now - (sLast || now)); sLast = now;
   if (tween) {
     const t = clamp((now - tween.t0) / tween.dur, 0, 1);
-    sCur = tween.from + (tween.to - tween.from) * easeInOut(t);
+    sCur = tween.from + (tween.to - tween.from) * (0.5 - Math.cos(Math.PI * t) / 2);   // a sine curve: no sudden start or stop
     sTarget = sCur;
     if (t >= 1) {
       // arrived: if the page shifted under the glide, finish with a short correction onto the exact spot
       const el = tween.el, fixes = tween.fixes;
       tween = null;
       if (el && fixes < 2) {
-        const off = el.getBoundingClientRect().top;
+        const off = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
         const y2 = clamp(scrollY + off, 0, maxScroll());
         if (Math.abs(y2 - sCur) > 2) tween = { from: sCur, to: y2, t0: now, dur: 380, el, fixes: fixes + 1 };
       }
@@ -1651,9 +2000,26 @@ function glideTo(y, fixedDur, el){
   if (!smoothOn) { scrollTo({ top: y, behavior: rmqS.matches ? 'auto' : 'smooth' }); return; }
   y = clamp(y, 0, maxScroll());
   const dist = Math.abs(y - scrollY);
-  tween = { from: scrollY, to: y, t0: performance.now(), dur: fixedDur || clamp(500 + Math.sqrt(dist) * 14, 600, 1500), el, fixes: 0 };
+  tween = { from: scrollY, to: y, t0: performance.now(), dur: fixedDur || clamp(700 + Math.sqrt(dist) * 15, 800, 1800), el, fixes: 0 };
   if (sRaf) cancelAnimationFrame(sRaf);
   sRaf = requestAnimationFrame(t => { tween.t0 = t; sLast = 0; sTick(t); });
+}
+// run something once the page has come to rest after a glide (the smooth scroller has nothing left to do)
+function whenSettled(fn){
+  let calm = 0, n = 0;
+  const check = () => { n++; calm = sRaf === null && !tween ? calm + 1 : 0; if (calm >= 3 || n > 240) fn(); else requestAnimationFrame(check); };
+  requestAnimationFrame(check);
+}
+// touch screens: the page fades out, jumps to the place and fades back in, instead of a long scroll
+function fadeJump(y){
+  const root = document.documentElement;
+  if (rmqS.matches) { scrollTo({ top: Math.max(0, y), behavior: 'instant' }); if (planet && planet.jumped) planet.jumped(); return; }   // reduced motion: straight there
+  root.classList.add('jumping');
+  setTimeout(() => {
+    scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+    if (planet && planet.jumped) planet.jumped();          // a jump is not a push: the globe does not spin from it
+    requestAnimationFrame(() => root.classList.remove('jumping'));
+  }, 230);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
@@ -1667,9 +2033,16 @@ document.addEventListener('click', e => {
   document.documentElement.classList.add('cv-all');
   lowerReady.deck = lowerReady.stack = lowerReady.explorer = true;
   relayoutLower();
+  if (el && 'center' in el.dataset) {
+    const navB = ($('.nav') ? $('.nav').getBoundingClientRect().bottom : 80) + 16;
+    el.style.scrollMarginTop = Math.round(Math.max(navB, (innerHeight - el.offsetHeight) / 2)) + 'px';
+    const first = $('input', el);
+    if (first && DESK.matches) whenSettled(() => first.focus({ preventScroll: true }));
+  }
+  if (!DESK.matches) { fadeJump(id === 'top' || !el ? 0 : el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)); return; }
   if (id === 'top' || !el) { glideTo(0); return; }
   if (!smoothOn) { el.scrollIntoView({ behavior: rmqS.matches ? 'auto' : 'smooth', block: 'start' }); return; }
-  glideTo(el.getBoundingClientRect().top + scrollY, 0, el);
+  glideTo(el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), 0, el);
 });
 smoothMQ.addEventListener('change', updateSmoothMode);
 rmqS.addEventListener('change', updateSmoothMode);
@@ -1684,6 +2057,90 @@ form.addEventListener('submit', e => {
   const body = lab('f.name') + ': ' + (fd.get('name') || '').trim() + '\n' + lab('f.phone') + ': ' + (fd.get('phone') || '').trim() + '\n' + lab('f.email') + ': ' + (fd.get('email') || '').trim();
   location.href = 'mailto:info@sherikkon.uz?subject=' + encodeURIComponent(d._title) + '&body=' + encodeURIComponent(body);
 });
+
+/* ================= phone numbers =================
+   With a mouse a number copies itself: a hint says "copy" on hover and "number copied" after the click.
+   On a touch screen the link stays a plain tel: link, so the phone app opens with the number already typed in. */
+const tip = document.createElement('div');
+tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');   // the visual hint; screen readers hear only the result, below
+document.body.appendChild(tip);
+const said = document.createElement('div');
+said.className = 'sr-only'; said.setAttribute('role', 'status'); said.setAttribute('aria-live', 'polite');
+document.body.appendChild(said);
+let tipFor = null, tipT = null;
+const telOf = e => e.target.closest && e.target.closest('a[href^="tel:"]');
+function showTip(a, key){
+  const r = a.getBoundingClientRect(), below = r.top < 90;
+  tip.textContent = I18N[lang][key];
+  tip.classList.toggle('below', below);
+  tip.classList.toggle('ok', key === 'tel.copied');
+  tip.style.left = Math.round(clamp(r.left + r.width / 2, 70, innerWidth - 70)) + 'px';
+  tip.style.top = Math.round(below ? r.bottom + 10 : r.top - 10) + 'px';
+  tip.classList.add('on'); tipFor = a;
+}
+function hideTip(){ tip.classList.remove('on'); tipFor = null; clearTimeout(tipT); }
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+}
+document.addEventListener('pointerover', e => { const a = telOf(e); if (a && DESK.matches && a !== tipFor) { clearTimeout(tipT); showTip(a, 'tel.copy'); } });
+document.addEventListener('pointerout', e => { const a = telOf(e); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) hideTip(); });
+document.addEventListener('click', e => {
+  const a = telOf(e);
+  if (!a || !DESK.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  copyText(a.getAttribute('href').slice(4)).then(ok => {
+    // copying was blocked: the hint shows the number itself, so it can still be read off and typed
+    if (!ok) { showTip(a, 'tel.copy'); tip.textContent = a.getAttribute('href').slice(4); clearTimeout(tipT); tipT = setTimeout(() => { if (tipFor === a) hideTip(); }, 3000); return; }
+    said.textContent = ''; said.textContent = I18N[lang]['tel.copied'];
+    showTip(a, 'tel.copied');
+    clearTimeout(tipT); tipT = setTimeout(() => { if (tipFor === a) hideTip(); }, 1800);
+  });
+});
+addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
+
+/* ================= the phone version: folds and the project dots =================
+   A long paragraph shows its first lines on a phone with a «Подробнее» button under it; the button opens it in place
+   and «Свернуть» closes it again (bringing the reader back to it if they had scrolled past). */
+const FOLD_SEL = '#about .lede.wide, .pane p:not(.short), #services .note p, .dir p, .rs p';
+$$(FOLD_SEL).forEach((p, n) => {
+  if (!p.id) p.id = 'fold-' + (n + 1);
+  p.classList.add('fold');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'fold-btn';
+  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', p.id);
+  b.innerHTML = '<span data-t="ui.more"></span><span data-t="ui.less"></span>';
+  b.addEventListener('click', () => {
+    const open = p.classList.toggle('open');
+    b.setAttribute('aria-expanded', String(open));
+    if (!open) { const top = p.getBoundingClientRect().top; if (top < 80) scrollBy({ top: top - 110, behavior: 'instant' }); }
+  });
+  p.after(b);
+});
+// the photo row on a phone: one dot per project, the one in view is lit
+const pRow = $('.projects');
+if (pRow) {
+  const cards = $$('.pcard', pRow), dots = document.createElement('div');
+  dots.className = 'pdots'; dots.setAttribute('aria-hidden', 'true');
+  cards.forEach(() => dots.appendChild(document.createElement('i')));
+  pRow.after(dots);
+  let pdRaf = null;
+  const lightDot = () => {
+    pdRaf = null;
+    const mid = pRow.scrollLeft + pRow.clientWidth / 2;
+    let best = 0, bd = 1e9;
+    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === best));
+  };
+  pRow.addEventListener('scroll', () => { if (!pdRaf) pdRaf = requestAnimationFrame(lightDot); }, { passive: true });
+  lightDot();
+}
+// turning a tablet or resizing across the phone width re-lays the stack and the deck
+PHONE.addEventListener('change', () => { relayoutLower(); deckQ = -1; renderDeck(); });
 
 /* ================= housekeeping ================= */
 document.addEventListener('visibilitychange', () => document.body.classList.toggle('paused', document.hidden));
@@ -1701,6 +2158,26 @@ addEventListener('resize', () => {
   if (coarse && innerWidth === lastW && Math.abs(innerHeight - lastH) < 140) return;
   lastW = innerWidth; lastH = innerHeight;
   clearTimeout(rsT); rsT = setTimeout(() => { layoutScene(); relayoutLower(); if (scrubOn) { bands.forEach(b => { b.op = -1; b.k = -1; }); onScroll(); kick(); } else renderScene(1, 0); }, 120); });
+
+/* ================= the offer's proof numbers =================
+   Each proof card shows its sentence from the site in full; the number above it is read out of that same sentence
+   (a percentage first, then a "10+", then any number), with the site's own "+" and hour unit where the results block uses them. */
+function fillProof(){
+  $$('.offer-proof li').forEach(li => {
+    const p = li.querySelector('p'), out = li.querySelector('.proof-num');
+    if (!p || !out) return;
+    const t = p.textContent;
+    const m = t.match(/\d+\s?%/) || t.match(/\d+\+/) || t.match(/\d+/);
+    if (!m) { out.textContent = ''; return; }
+    const num = m[0].replace(/\s/g, '');
+    const unit = li.dataset.unit ? ' ' + (I18N[lang][li.dataset.unit] || '') : '';
+    out.innerHTML = '';
+    if (li.dataset.plus) { const s = document.createElement('span'); s.className = 'acc'; s.textContent = '+'; out.appendChild(s); }
+    out.append(num.replace(/\+$/, ''));
+    if (/\+$/.test(num)) { const s = document.createElement('span'); s.className = 'acc'; s.textContent = '+'; out.appendChild(s); }
+    if (unit.trim()) { const s = document.createElement('small'); s.textContent = unit; out.appendChild(s); }
+  });
+}
 
 /* ================= Apple-style scroll moments =================
    As a block comes up the screen its intro lights up word by word, its headline settles in from a touch larger,
@@ -1732,7 +2209,7 @@ $$('main .h2').forEach(el => addMoment(el, 'head'));
 $$('.pcard img, .person .ph img').forEach(el => addMoment(el, 'zoom'));
 $$('#results .big, .res .fig:not(.ico)').forEach(el => addMoment(el, 'grow'));
 let momentRaf = null;
-function queueMoments(){ if (momentRaf === null && !rmq.matches) momentRaf = requestAnimationFrame(drawMoments); }
+function queueMoments(){ if (momentRaf === null && !rmq.matches && DESK.matches) momentRaf = requestAnimationFrame(drawMoments); }
 function drawMoments(){
   momentRaf = null;
   const H = innerHeight, narrow = innerWidth <= 720;
@@ -1763,13 +2240,15 @@ rmq.addEventListener('change', e => { if (e.matches) settleMoments(); else queue
    the SHERIKKON consulting mark rises near the end. Reduced motion gets one still view of it. */
 let planet = null;
 import('./assets/planet.js').then(m => {
-  planet = m.start({ canvas: $('#planet'), env: $('.env'), logo: $('#planetLogo'), finale: $('#finale'), sections: ['.hero', '#pains', '#results', '#consult', '#services', '#about', '#direction', '#reasons', '#projects', '#contact'].map(s => $(s)), reduceQuery: rmq, narrowQuery: matchMedia('(max-width: 760px), (orientation: portrait)'), lite: LITE });
+  planet = m.start({ canvas: $('#planet'), env: $('.env'), logo: $('#planetLogo'), finale: $('#finale'), sections: ['.hero', '#pains', '#results', '#consult', '#services', '#about', '#direction', '#reasons', '#projects', '#contact'].map(s => $(s)), reduceQuery: rmq, narrowQuery: matchMedia('(max-width: 760px), (orientation: portrait)'), miniQuery: matchMedia('(max-width: 760px), (pointer: coarse), (max-width: 1100px) and (orientation: portrait)'), lite: LITE });
 }).catch(e => console.warn('planet', e));
 
 layoutScene();
 applyLang(pickLang());
 applyHeroMode();
-if (rmq.matches) pinToFinalStates();
+// reduced motion and touch screens: every block in its final state from the start (no reveal, no word lighting)
+if (rmq.matches || !DESK.matches) pinToFinalStates();
+if (!DESK.matches) settleMoments();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayoutHero(); relayoutLower(); });
 })();
 </script>
