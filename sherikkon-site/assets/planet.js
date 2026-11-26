@@ -57,7 +57,7 @@ void main(){
   vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
   vec2 d = (frag - uC) / uR; d.y = -d.y;
   float r2 = dot(d, d), rr = sqrt(r2);
-  vec3 bg = vec3(15.0, 26.0, 42.0) / 255.0;   // the page ground, #0F1A2A
+  vec3 bg = vec3(5.0, 7.0, 11.0) / 255.0;
   // far from the globe, with no orbit and no stars to draw (the phone planet, the finale), there is nothing to work out
   if (rr > 1.7 && uOrbitI < 0.0005 && uStarI < 0.0005) { gl_FragColor = vec4(bg, 1.0); return; }
   vec3 back = vec3(0.0), front = vec3(0.0);
