@@ -1,0 +1,473 @@
+/* Sherikkon — стили сайта поверх дизайн-системы (tokens.css + sherikkon.css).
+   Только var(--…). Чего нет в tokens.css, объявлено ниже как токен сайта с пояснением.
+   Движения нет совсем: только смена цвета при наведении из дизайн-системы. */
+
+:root {
+  /* шрифт сайта — Alegreya Sans (assets/css/fonts.css) вместо Inter из дизайн-системы; все компоненты берут его через --font-sans */
+  --font-sans: "Alegreya Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --site-bar-h: 72px;          /* высота меню-полосы наверху */
+  --site-block-gap: var(--space-7); /* наименьший просвет между блоками меню, когда окно узкое (обычно просветы больше и все равны) */
+  --site-logo-h: 40px;         /* высота значка SC в меню (на sherikkon.uz — 34px; клиент просил крупнее) */
+  --site-logo-ink: #17243A;    /* цвет надписи SHERIKKON / CONSULTING — как в шапке sherikkon.uz */
+  --site-logo-font: Montserrat, var(--font-sans); /* шрифт надписи — как на sherikkon.uz (Google Fonts, только эти буквы) */
+  --site-text: 760px;          /* предел строки длинных абзацев */
+  --site-tick: 64px;           /* ширина колонки с номером в «3 причинах» */
+  /* меню — отдельный островок из жидкого стекла поверх страницы */
+  --site-island-gap: var(--space-4);                 /* отступ острова от краёв окна */
+  --site-bar-space: calc(var(--site-bar-h) + 2 * var(--site-island-gap)); /* сколько места меню занимает сверху */
+  --site-glass-tint: rgba(255, 255, 255, 0.4);       /* матовая белая вуаль поверх преломления, чтобы читался текст меню */
+  --site-glass-plain: rgba(255, 255, 255, 0.86);     /* где браузер не умеет преломлять (Safari, Firefox): светлое стекло без искажения */
+  --site-glass-rim: rgba(255, 255, 255, 0.95);       /* блик по верхней кромке */
+  --site-glass-edge: rgba(10, 22, 34, 0.2);          /* тонкая тёмная кромка стекла (клиент просил заметнее, 5 декабря 2026) */
+  --site-tile-frost: 5px;                            /* матовость стеклянных карточек (размытие) */
+  --site-btn-rim: rgba(255, 255, 255, 0.28);         /* блик сверху на синей кнопке «Оставить заявку» */
+  --site-btn-drop: rgba(10, 22, 34, 0.06);           /* мягкая тень под синей кнопкой */
+}
+
+/* ---------- База ---------- */
+html { scroll-padding-top: var(--site-bar-space); }
+body.sk { margin: 0; }
+.sk img { max-width: 100%; height: auto; display: block; }
+.sk .site-plain { list-style: none; margin: 0; padding: 0; }
+.sk [hidden] { display: none; }
+
+.site-skip { position: absolute; left: var(--space-4); top: calc(-1 * var(--control-l)); z-index: var(--z-toast); }
+.site-skip:focus { top: var(--space-2); }
+
+/* ---------- Без движения ----------
+   Дизайн-система двигает плитки при наведении, кнопки при нажатии и проявляет окна. Здесь всё это выключено;
+   остаются только смены цвета 150ms. */
+.sk *, .sk *::before, .sk *::after { animation: none !important; }
+.sk .sk-tile--interactive:hover, .sk .sk-tile--interactive:active, .sk .sk-btn:active { transform: none; }
+.sk .sk-tile { transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+
+/* ---------- Одна форма у всех элементов: скруглённые углы, без «таблеток» ----------
+   Решение клиента (4 декабря 2026): кнопки и бейджи — как пункты меню, поля и плитки.
+   Крупные элементы — radius-md (12px), мелкие бейджи — radius-sm (8px). */
+.sk .sk-btn, .sk .sk-segment, .sk .sk-segment__item, .sk .sk-lang, .sk .sk-lang__item, .sk .sk-toast { border-radius: var(--radius-md); }
+.sk .sk-badge, .sk .sk-tabs__count { border-radius: var(--radius-sm); }
+
+/* ---------- Поправки к sherikkon.css (сам файл не меняем) ----------
+   .sk h1…p { margin: 0 } сильнее одноклассовых правил компонентов и обнуляет их отступы. */
+.sk .sk-tile__text { margin-top: var(--space-3); }
+.sk .sk-tile--flush { padding: 0; }
+
+/* (правила с префиксом .sk ниже нужны, чтобы перебить .sk h1…p { margin: 0 } из sherikkon.css) */
+
+/* ---------- Каркас: меню — стеклянная полоса наверху, страница листается вниз и проезжает под ней ----------
+   (4–5 декабря сайт был альбомным с меню слева; 5 декабря клиент вернул вертикальную прокрутку и меню наверх.) */
+.site { min-height: 100vh; }
+
+/* Три блока в ряд и четыре одинаковых просвета: слева, между блоками и справа. Просветы — колонки сетки 1fr,
+   поэтому они делят свободную ширину поровну; в узком окне сжимаются до --site-block-gap. */
+.side { position: fixed; z-index: var(--z-sticky); top: var(--site-island-gap); left: var(--site-island-gap); right: var(--site-island-gap);
+  height: var(--site-bar-h); display: grid; align-items: center;
+  grid-template-columns: minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr);
+  padding: 0; border-radius: var(--radius-xl); background: var(--site-glass-plain);
+  box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-md); }
+/* жидкое стекло (Chrome, Edge): site.js рисует карту преломления под размер острова и включает класс lg.
+   Это не размытие: то, что под островом, изгибается к краям, как в линзе, с лёгким расхождением цветов по кромке. */
+html.lg .side { background: var(--site-glass-tint); }   /* сам фильтр site.js ставит блоку инлайн-стилем: у каждого блока своя карта под его размер */
+/* пункты меню (решения клиента 5 декабря 2026): в покое — просто чёрный текст, без фона и подсветки;
+   при наведении появляется контур кнопки; выбранная вкладка и выбранный язык — на сером фоне, темнее, чем у кнопки
+   дизайн-системы, чтобы отличаться от наведения. Никакого свечения и оранжевого. */
+.side__nav a, .side__lang, .side__phone { background: transparent; color: var(--text); text-shadow: none; }
+.side__nav a:hover, .side__lang:hover, .side__phone:hover { box-shadow: inset 0 0 0 1px var(--border); } /* контур того же серого, что фон выбранной вкладки */
+.side__nav a[aria-current="page"], .side__lang[aria-pressed="true"] { background: var(--border); box-shadow: none; }
+.side__brand .sk-btn { box-shadow: inset 0 1px 0 var(--site-btn-rim), 0 2px 8px var(--site-btn-drop); }
+/* все синие кнопки (sk-btn--primary) при наведении — фирменный оранжевый, как «Оставить заявку» в меню
+   (5 декабря 2026; на sherikkon.uz цвета наоборот: в покое оранжевая, при наведении синяя); при нажатии — на шаг темнее */
+.sk .sk-btn--primary:hover { background: var(--accent); }
+.sk .sk-btn--primary:active { background: var(--accent-hover); }
+.side > :nth-child(1) { grid-column: 2; }
+.side > :nth-child(2) { grid-column: 4; }
+.side > :nth-child(3) { grid-column: 6; }
+.side__logo { display: flex; align-items: center; gap: var(--space-3); flex: none; color: var(--site-logo-ink); text-decoration: none; }
+/* надпись рядом со значком — как в шапке sherikkon.uz (там 18px и 12px), на шаг крупнее */
+.side__logo-text { display: grid; font-family: var(--site-logo-font); white-space: nowrap; }
+.side__logo-text b { font-weight: 600; font-size: 20px; line-height: 24px; }
+.side__logo-text small { font-weight: 400; font-size: 13px; line-height: 16px; letter-spacing: 3.7px; }
+.sk .side__logo img { height: var(--site-logo-h); width: auto; }
+
+.side__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-1); }
+.side__nav a { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: var(--control-m);
+  padding: 0 var(--space-4); border-radius: var(--radius-md); font: 500 17px/22px var(--font-sans); color: var(--text); white-space: nowrap;
+  text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+/* текущая вкладка: тёмный жирный текст на сером, как выбранный язык */
+.side__nav a[aria-current="page"] { color: var(--text); font-weight: 600; }
+
+/* блок 1: логотип, телефон, «Оставить заявку» */
+.side__brand { display: flex; align-items: center; gap: var(--space-3); }
+.side__brand .sk-btn--block { display: inline-flex; width: auto; }
+/* блок 3: языки списком с флагами, как вкладки (блок 2 — вкладки) */
+.side__langs { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-1); }
+.side__lang { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); min-height: var(--control-m); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); white-space: nowrap;
+  border: 0; font: 500 15px/20px var(--font-sans); color: var(--text); text-align: left; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.side__lang[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.side__flag { flex: none; width: var(--icon-m); height: calc(var(--icon-m) * 2 / 3); border-radius: var(--radius-xs); box-shadow: 0 0 0 1px var(--border); }
+.side__phone { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); min-height: var(--control-m);
+  font: 600 17px/22px var(--font-sans); color: var(--text); text-decoration: none; border-radius: var(--radius-md); white-space: nowrap; }
+.side__phone svg { width: var(--icon-s); height: var(--icon-s); color: var(--text); flex: none; } /* трубка чёрная, как текст номера */
+
+.page { min-width: 0; display: flex; flex-direction: column; }
+.page > main { flex: 1; }
+.page .sk-section { padding-left: var(--margin-l); padding-right: var(--margin-l); }
+/* первая секция начинается под меню-полосой */
+.page main > .sk-section:first-child { padding-top: calc(var(--site-bar-space) + var(--space-9)); }
+/* в окне уже 1520px названия языков не помещаются в полосу — остаются флаги (название слышно экранному диктору) */
+@media (min-width: 901px) and (max-width: 1519px) { .side__lang { font-size: 0; gap: 0; padding: 0 var(--space-3); } .side__nav a { padding: 0 var(--space-3); } }
+
+/* ---------- Общие куски ---------- */
+.sk-head .t-display-l + .t-intro, .sk-head .t-display-xl + .t-intro { margin-top: var(--space-4); }
+.site-lede { max-width: var(--site-text); color: var(--text-secondary); font-size: 19px; line-height: 28px; }
+.sk-head .site-lede { margin-top: var(--space-4); }
+.site-actions { margin-top: var(--space-7); }
+.site-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.site-dots { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.site-dots li { position: relative; padding-left: var(--space-6); }
+.site-dots li::before { content: ""; position: absolute; left: 0; top: 9px; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: var(--accent); }
+.site-figure { color: var(--text-accent); }
+.site-figure small { font-size: .5em; margin-left: var(--space-1); }
+.sk-tile .site-figure + .sk-tile__text { margin-top: var(--space-3); }
+.sk-tile__icon .ic-accent { stroke: var(--accent); }
+.site-grid-gap { row-gap: var(--gutter); }
+.site-title { font: 600 21px/28px var(--font-sans); letter-spacing: -0.2px; }
+.sk .site-title + .sk-tile__text { margin-top: var(--space-2); }
+
+/* ---------- Главная ---------- */
+.home-hero { padding-top: var(--space-9); }
+.home-hero .site-badges { margin-bottom: var(--space-6); }
+.home-hero .t-intro { margin-top: var(--space-5); max-width: var(--site-text); }
+.sk .home-hero__lead { margin-top: var(--space-5); font-weight: 600; }
+.sk .home-proof { margin-top: var(--space-9); }
+.home-proof .sk-tile { height: 100%; }
+.home-pains .sk-tile, .home-results .sk-tile, .home-consult .sk-tile, .home-services .sk-tile { height: 100%; }
+.sk .home-verdict { margin-top: var(--space-8); max-width: var(--site-text); }
+.home-solution { gap: var(--space-5); }
+.home-solution .t-display-l { color: var(--text-accent); }
+.sk .home-results__h { margin-bottom: var(--space-5); }
+.home-call { margin-top: var(--space-8); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-7); }
+.home-call__phone { font: 700 28px/34px var(--font-sans); letter-spacing: -0.3px; color: var(--text); text-decoration: none; }
+.home-call__phone:hover { color: var(--action); }
+.home-call p { color: var(--text-secondary); max-width: 360px; }
+.home-more { display: inline-block; margin-top: var(--space-7); }
+
+/* ---------- Карточки проектов ---------- */
+.site-project .sk-tile__media { overflow: hidden; }
+.site-project .sk-tile__media img { width: 100%; height: 100%; object-fit: cover; }
+.site-project { height: 100%; }
+
+/* ---------- Заявка ---------- */
+.site-form { padding: var(--space-8); }
+.site-form form { display: grid; gap: var(--space-5); width: 100%; }
+.site-form .t-heading + p { margin-top: var(--space-3); color: var(--text-secondary); }
+.site-form__fields { display: grid; gap: var(--space-5); }
+.site-social { margin-top: var(--space-7); }
+.site-social svg { width: var(--icon-s); height: var(--icon-s); }
+
+/* ---------- О нас ---------- */
+.about-team .sk-tile { height: 100%; width: 100%; cursor: pointer; }
+.about-team .sk-tile__media { aspect-ratio: 1 / 1; overflow: hidden; }
+.about-team .sk-tile__media img { width: 100%; height: 100%; object-fit: cover; }
+.about-team .sk-tile__content { display: grid; gap: var(--space-1); }
+.about-team .sk-link { margin-top: var(--space-3); }
+.about-dirs .sk-tile, .about-reasons .sk-tile { height: 100%; }
+.about-reason { display: grid; grid-template-columns: var(--site-tick) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.about-reason .t-display-m { color: var(--text-accent); }
+
+.bio-top { display: flex; gap: var(--space-5); align-items: center; margin-bottom: var(--space-6); padding-right: var(--space-8); }
+.bio-top img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; }
+.bio-top p { color: var(--text-secondary); margin-top: var(--space-1); }
+.bio-list { margin: 0; display: grid; gap: var(--space-5); }
+.bio-list dt { font: 600 14px/20px var(--font-sans); color: var(--text-accent); }
+.bio-list dd { margin: var(--space-1) 0 0; color: var(--text-secondary); }
+
+/* ---------- Услуги ---------- */
+.svc-block .sk-tile__icon { background: var(--bg-subtle); }
+.sk-section--subtle .svc-block .sk-tile__icon { background: var(--bg); }
+.svc-block__short { font: 500 21px/30px var(--font-sans); color: var(--text); }
+.sk .svc-block__text { margin-top: var(--space-5); color: var(--text-secondary); max-width: var(--site-text); }
+.sk .svc-block__topics { margin-top: var(--space-7); }
+.svc-block__topics h3 { margin-bottom: var(--space-3); }
+.svc-block__topics .sk-badge { height: auto; min-height: var(--control-s); padding: var(--space-1) var(--space-3); font: 500 14px/20px var(--font-sans); white-space: normal; background: var(--bg-subtle); }
+.sk-section--subtle .svc-block__topics .sk-badge { background: var(--bg); }
+
+/* ---------- Контакты ---------- */
+.contact-cards .sk-tile { height: 100%; }
+.contact-cards h2 { font: 600 17px/22px var(--font-sans); margin-bottom: var(--space-3); }
+.contact-cards p { color: var(--text-secondary); }
+.contact-cards p + p { margin-top: var(--space-3); }
+.contact-cards a:not(.sk-link) { color: var(--text); font-weight: 600; text-decoration: none; }
+.contact-cards a:not(.sk-link):hover { color: var(--action); }
+.contact-cards .sk-link { display: inline-block; margin-top: var(--space-4); }
+
+/* ---------- Подвал ---------- */
+.site-foot { border-top: 1px solid var(--border); padding: var(--space-7) var(--margin-l); display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-7); align-items: center; justify-content: space-between; }
+.site-foot nav { display: flex; gap: var(--space-5); }
+
+/* ---------- Подсказка у телефонов (копирование мышью) ---------- */
+.tip { position: fixed; z-index: var(--z-toast); transform: translate(-50%, -100%); padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm); background: var(--bg-inverse); color: var(--text-inverse); font: 500 13px/18px var(--font-sans);
+  white-space: nowrap; pointer-events: none; visibility: hidden; }
+.tip.on { visibility: visible; }
+.tip.below { transform: translate(-50%, 0); }
+.tip.ok { background: var(--success); }
+
+/* ---------- Узкие экраны: временно, пока не сделана мобильная версия ---------- */
+@media (max-width: 900px) {
+  .side { position: static; height: auto; margin: var(--site-island-gap); display: flex; padding-top: var(--space-4); padding-bottom: var(--space-4); flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .side__nav ul { display: flex; flex-wrap: wrap; }
+  .side__brand, .side__langs { display: flex; flex-wrap: wrap; align-items: center; }
+  .page .sk-section, .page .site-foot { padding-left: var(--margin-m); padding-right: var(--margin-m); }
+  .page main > .sk-section:first-child { padding-top: var(--space-9); }
+}
+
+/* ---------- Дополнения ---------- */
+.sk .site-lede--gap { margin-top: var(--space-4); }
+.sk-head.site-head--page { margin-bottom: 0; max-width: none; }
+figure.site-project { margin: 0; }
+/* поля на серой плитке — белые, иначе их не видно (в дизайн-системе поле серое на белом) */
+.sk-tile:not(.sk-tile--on-subtle) .sk-input { background: var(--bg); }
+.sk-tile:not(.sk-tile--on-subtle) .sk-input:hover { background: var(--bg-muted); }
+.sk-tile:not(.sk-tile--on-subtle) .sk-input:focus { background: var(--bg); }
+
+/* ---------- Раскладка страниц как на sherikkon.uz (5 декабря 2026) ----------
+   Те же блоки и порядок, что на оригинале; цвета, шрифты и компоненты — наши. Картинок оригинала нет:
+   там, где у него иллюстрация, у нас просто текст. */
+:root {
+  --site-num: 28px;            /* колонка с номером в нумерованных списках */
+  --site-photo-name: linear-gradient(180deg, transparent, rgba(10, 22, 34, 0.72)); /* затемнение под именем на фото команды */
+}
+/* нумерованный список: номер слева, текст справа (проблемы, решение, результаты) */
+.sk .site-num { list-style: none; counter-reset: num; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+.site-num li { counter-increment: num; display: grid; grid-template-columns: var(--site-num) minmax(0, 1fr); gap: var(--space-2); font-weight: 600; }
+.site-num li::before { content: counter(num); color: var(--text-accent); font-weight: 700; }
+/* список с галочками (выгода консультации, темы услуг) */
+.sk .site-checks { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.sk .svc-block__box .site-checks { margin: 0; }
+.site-checks li { position: relative; padding-left: var(--space-7); }
+.site-checks li::before { content: ""; position: absolute; left: var(--space-1); top: var(--space-1); width: var(--space-3); height: 6px; border-left: 2px solid var(--action); border-bottom: 2px solid var(--action); transform: rotate(-45deg); }
+
+/* главная */
+.home-hero__text { max-width: var(--container-m); }
+.sk .home-pains__foot { margin-top: var(--space-7); }
+.home-results .sk-tile { height: 100%; }
+.sk .home-results .t-display-m + .sk-tile__text { margin-top: var(--space-4); }
+.home-consult__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+.sk .home-consult__sub { margin-top: var(--space-5); font-weight: 600; }
+.home-consult__card .home-call__phone { display: inline-block; margin-top: var(--space-7); }
+.home-consult__card .site-form, .home-final .site-form { width: 100%; }
+.site-form .sk-btn--primary { justify-self: start; }
+.home-services__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+.home-services__tiles .sk-tile { height: 100%; }
+.home-services__text .site-actions { display: inline-flex; }
+.sk .home-projects__h { text-align: center; margin-bottom: var(--space-8); }
+.site-project-card { display: grid; gap: var(--space-4); color: var(--text); text-decoration: none; }
+.site-project-card__img { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-muted); }
+.site-project-card__img img { width: 100%; height: 100%; object-fit: cover; }
+.site-project-card:hover .site-title { color: var(--action); }
+.home-projects__more { display: flex; justify-content: center; margin-top: var(--space-8); }
+
+/* о нас: команда 2×2 — фото, имя и роль на фото, под ним «Узнать больше о …» раскрывает биографию */
+.person-card { display: grid; gap: var(--space-3); align-content: start; }
+.person-card__photo { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 1 / 1; background: var(--bg-muted); }
+.person-card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.person-card__name { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-9) var(--space-5) var(--space-5); text-align: center; color: var(--text-on-action); background: var(--site-photo-name); }
+.sk .person-card__name p { color: var(--text-inverse); margin-top: var(--space-1); }
+.person-card__more { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-m); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-md);
+  background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); font: 500 15px/20px var(--font-sans); color: var(--text); text-align: left; cursor: pointer; }
+.person-card__more:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.person-card__chev { width: var(--space-2); height: var(--space-2); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); flex: none; }
+.person-card__more[aria-expanded="true"] .person-card__chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.person-card__bio { margin: 0; padding: var(--space-5); border-radius: var(--radius-md); background: var(--bg); display: grid; gap: var(--space-4); }
+.person-card__bio dt { font: 600 14px/20px var(--font-sans); color: var(--text-accent); }
+.person-card__bio dd { margin: var(--space-1) 0 0; color: var(--text-secondary); }
+/* о нас: направленность — одна панель с тремя колонками */
+.about-dirs__panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+/* о нас: «3 причины» — пронумерованная шкала справа */
+.about-timeline { display: grid; gap: var(--space-7); position: relative; }
+.about-timeline li { display: grid; grid-template-columns: var(--control-m) minmax(0, 1fr); gap: var(--space-5); position: relative; }
+.about-timeline li:not(:last-child)::after { content: ""; position: absolute; left: calc(var(--control-m) / 2); top: var(--control-m); bottom: calc(-1 * var(--space-7)); width: 1px; background: var(--border); }
+.about-timeline__n { width: var(--control-m); height: var(--control-m); border-radius: 50%; background: var(--action-subtle); color: var(--action); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.sk .about-timeline p { color: var(--text-secondary); padding-top: var(--space-2); }
+
+/* услуги: слева текст, справа плитка со списком тем */
+.svc-block .sk-grid { align-items: center; }
+.svc-block__box { width: 100%; }
+
+/* проекты: кнопка «Узнать подробнее» под заголовком */
+.site-project .sk-tile__content { display: grid; gap: var(--space-4); justify-items: start; }
+
+/* контакты: карточки без иконок, кнопка «Посмотреть на карте» */
+.contact-cards .sk-btn { margin-top: var(--space-4); }
+
+/* подвал: логотип и мессенджеры, ниже полоса с копирайтом */
+.page .site-foot { display: block; padding: 0; border-top: 1px solid var(--border); }
+.site-foot__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding: var(--space-7) var(--margin-l); max-width: var(--container); margin: 0 auto; }
+.site-foot__social { display: flex; gap: var(--space-6); }
+.site-foot__social a { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); text-decoration: none; }
+.site-foot__social a:hover { color: var(--action); }
+.site-foot__social svg { width: var(--icon-s); height: var(--icon-s); color: var(--action); }
+.site-foot__bar { background: var(--bg-subtle); padding: var(--space-4) var(--margin-l); text-align: center; }
+
+@media (max-width: 1068px) {
+  .home-consult__card, .about-dirs__panel { grid-template-columns: minmax(0, 1fr); }
+}
+/* поля на белой плитке внутри серой (форма консультации на главной) — серые, как положено в дизайн-системе */
+.sk-tile.sk-tile--on-subtle .sk-input { background: var(--bg-subtle); }
+.sk-tile.sk-tile--on-subtle .sk-input:hover { background: var(--bg-muted); }
+.sk-tile.sk-tile--on-subtle .sk-input:focus { background: var(--bg); }
+
+/* ---------- Карточки и плитки — жидкое стекло с обводкой, как меню (решение клиента 5 декабря 2026) ----------
+   Светлое матовое стекло, блик по верхней кромке, тонкая тёмная обводка и мягкая тень.
+   Матовость — обычное CSS-размытие: его считает видеокарта, прокрутка остаётся плавной. Растяжение к краям
+   (SVG-фильтр, который считается процессором) оставлено только у меню — на 9 карточках оно роняло прокрутку до 17–21 кадра/с. */
+.sk .sk-tile { background: var(--site-glass-tint); -webkit-backdrop-filter: blur(var(--site-tile-frost)); backdrop-filter: blur(var(--site-tile-frost));
+  box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-sm); }
+.sk .sk-tile--interactive:hover { box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-md); }
+/* поля внутри стеклянных карточек — серые, чтобы их было видно */
+.sk .sk-tile .sk-input { background: var(--bg-subtle); }
+.sk .sk-tile .sk-input:hover { background: var(--bg-muted); }
+.sk .sk-tile .sk-input:focus { background: var(--bg); }
+
+/* ---------- Фон «Рост бизнеса» (решение клиента 5 декабря 2026) ----------
+   Серые деловые графики под стеклом: сетка, растущие столбики, линия роста с отметками и пунктир тренда
+   (assets/img/bg-growth.svg). Фон неподвижен: меню и стеклянные карточки едут над ним при прокрутке,
+   и стекло преломляет линии и столбики. Секции прозрачные. */
+:root {
+  --site-bg: #F1F2F4;                       /* серая основа фона: на ней серый текст ещё читается (≥ 4.5:1) */
+  --site-bg-line: rgba(10, 22, 34, 0.07);   /* линия над копирайтом в подвале */
+}
+/* фон — отдельный закреплённый слой, а не background-attachment: fixed: так при прокрутке его не перерисовывают (замер 5 декабря: 21 → 60 кадров/с) */
+body.sk { background: var(--site-bg); }
+body.sk::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(../img/bg-growth.svg) center bottom / cover no-repeat; pointer-events: none; }
+.sk .sk-section, .sk .sk-section--subtle { background: transparent; }
+.page .site-foot { background: transparent; }
+.site-foot__bar { background: transparent; border-top: 1px solid var(--site-bg-line); }
+
+/* ---------- Первый экран главной: крупнее и по центру (решение клиента 5 декабря 2026) ----------
+   Заголовок — самый крупный стиль дизайн-системы (display-xl, 80px), всё по центру, блок занимает
+   первый экран целиком и стоит посередине между меню и низом окна. */
+.page main > .home-hero { min-height: 100vh; display: flex; align-items: center; padding-top: var(--site-bar-space); padding-bottom: var(--space-9); }
+.home-hero .sk-container { width: 100%; }
+.home-hero__text { max-width: var(--container-m); margin: 0 auto; text-align: center; }
+.sk .home-hero .t-intro { margin: var(--space-6) auto 0; max-width: var(--site-text); font-size: 28px; line-height: 38px; }
+.sk .home-hero__lead { margin-top: var(--space-5); font-size: 19px; line-height: 28px; }
+.home-hero .site-actions { justify-content: center; }
+.home-hero .site-actions .sk-btn { --h: var(--control-l); padding: 0 var(--space-7); font-size: 19px; }
+
+/* ---------- Всё крупнее (решение клиента 5 декабря 2026) ----------
+   Alegreya Sans мельче Inter, под который рассчитана дизайн-система, поэтому тексты и блоки на ступень крупнее.
+   Только на широких экранах (мобильные размеры дизайн-системы не трогаем) и не в меню — оно выверено по ширине. */
+@media (min-width: 735px) {
+  :root {
+    --container: 1320px;      /* рабочая ширина: была 1200 */
+    --gutter: 24px;           /* промежуток между карточками: был 20 */
+  }
+  .sk .page { font-size: 19px; line-height: 28px; }
+  .sk .page .t-display-l { font-size: 64px; line-height: 68px; }
+  .sk .page .t-display-m { font-size: 46px; line-height: 50px; }
+  .sk .page .t-heading { font-size: 31px; line-height: 37px; }
+  .sk .page .t-subheading, .sk .page .site-title { font-size: 23px; line-height: 30px; }
+  .sk .page .t-intro { font-size: 26px; line-height: 35px; }
+  .sk .page .site-lede { font-size: 21px; line-height: 31px; }
+  .sk .page .t-caption { font-size: 15px; line-height: 21px; }
+  .sk .page .t-micro { font-size: 13px; line-height: 18px; }
+  .sk .page .sk-btn { font-size: 18px; }
+  .sk .page .sk-btn--s { font-size: 15px; --h: 36px; }
+  .sk .page .sk-field__label { font-size: 15px; line-height: 21px; }
+  .sk .page .sk-input { font-size: 18px; --h: 56px; height: 56px; }
+  .sk .page .sk-badge { font-size: 14px; }
+  .sk .page .sk-tile { padding: 56px; }
+  .sk .page .sk-tile--s { padding: 40px; }
+  .sk .page .sk-tile--flush { padding: 0; }
+  .sk .page .sk-tile__content { padding: 28px; }
+  .sk .page .home-call__phone { font-size: 32px; line-height: 38px; }
+  .sk .page .person-card__more { font-size: 17px; }
+  .sk .page .person-card__bio dt { font-size: 15px; }
+}
+/* шапка внутренних страниц ближе к первому блоку: два полных отступа секций давали пустую полосу ~250px */
+@media (min-width: 735px) {
+  .sk .page main > .sk-section:first-child:not(:last-child):not(.home-hero) { padding-bottom: 0; }
+  .sk .page .site-num li { font-size: 21px; line-height: 30px; }
+  .sk .page .sk-tile > h2[data-t^="ci."] { font-size: 21px; line-height: 28px; }
+  .sk .page .sk-tile > h2[data-t^="ci."] ~ p { font-size: 19px; line-height: 28px; }
+  .sk .page .sk-tile > h2[data-t^="ci."] ~ p a, .sk .page .sk-tile > h2[data-t^="ci."] ~ p b { font-size: 20px; }
+}
+
+/* ---------- Тёмный живой фон на всех страницах: главная (5 декабря 2026), «О нас» (6 декабря), остальные (8 декабря 2026) ----------
+   Графитово-синяя основа (#1A2330, не чёрная) и живая иллюстрация (рисует site.js: на «О нас» liveTeam, на остальных — график главной liveGrowth):
+   закреплён за всей страницей, контент едет поверх. Карточки — тёмное дымчатое стекло, тексты светлые.
+   Цвета переопределены токенами внутри контента и подвала; меню тёмное (ниже). */
+body.sk[data-page] { --site-bg: #1A2330; }
+body.sk[data-page]::before { content: none; }
+.site-live { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.site-live svg { display: block; width: 100%; height: 100%; }
+.site-live svg + svg { position: absolute; inset: 0; }   /* второй слой картины — поверх сетки, в тех же границах окна */
+.site-live__bars rect, .site-live__biz rect { transform-box: fill-box; transform-origin: 50% 100%; }
+.site-live__dots circle, .site-live__node, .site-live__now, .site-live__ring, .site-live__mark, .site-live__piece { transform-box: fill-box; transform-origin: 50% 50%; }
+[data-page] main, [data-page] .site-foot {
+  color-scheme: dark;
+  --text: #EEF1F5;                          /* основной текст: 14:1 к фону */
+  --text-secondary: var(--text);            /* второстепенный — тоже белый (решение клиента 5 декабря 2026: на тёмном без серого) */
+  --text-tertiary: var(--text);
+  --text-accent: var(--orange-500);         /* номера в списках */
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.32);
+  --bg: #243145;                            /* плашки иконок, поле в фокусе */
+  --bg-subtle: rgba(255, 255, 255, 0.06);   /* поля формы */
+  --bg-muted: rgba(255, 255, 255, 0.1);
+  --action: var(--blue-300);                /* ссылки, контурные кнопки, иконки — светлый синий бренда */
+  --action-hover: #7DBCEB;
+  --action-subtle: rgba(90, 169, 230, 0.14);
+  --site-glass-tint: rgba(30, 41, 56, 0.55);  /* тёмное дымчатое стекло карточек */
+  --site-glass-rim: rgba(255, 255, 255, 0.07);
+  --site-glass-edge: rgba(255, 255, 255, 0.1);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.34);
+  --site-bg-line: rgba(255, 255, 255, 0.08);
+  --site-logo-ink: #EEF1F5;
+  color: var(--text);
+}
+/* синяя кнопка на тёмном — на ступень светлее фирменной, иначе сливается; при наведении — оранжевая, как везде */
+[data-page] main .sk-btn--primary { background: var(--blue-500); }
+
+/* меню — тёмное стекло на всех страницах (решение клиента 5–6 декабря 2026): сначала на тёмной главной, где светлое
+   меню выглядело чужой серой полосой, потом то же меню на всех вкладках. Устройство то же: линза по краям, в покое —
+   просто текст, при наведении контур, выбранная вкладка и язык — на плашке, синяя кнопка при наведении оранжевая. */
+body.sk .side {
+  --text: #EEF1F5;                              /* текст пунктов, телефон */
+  --border: rgba(255, 255, 255, 0.16);          /* контур при наведении и плашка выбранной вкладки — один цвет, как на светлых страницах */
+  --site-logo-ink: #EEF1F5;                     /* надпись SHERIKKON / CONSULTING */
+  --site-glass-plain: rgba(26, 35, 48, 0.9);    /* где браузер не умеет преломлять */
+  --site-glass-tint: rgba(30, 41, 56, 0.55);    /* дымчатая вуаль, как у карточек */
+  --site-glass-rim: rgba(255, 255, 255, 0.08);
+  --site-glass-edge: rgba(255, 255, 255, 0.12);
+  --site-btn-drop: rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.34);
+}
+body.sk .side .sk-btn--primary { background: var(--blue-500); }   /* как синие кнопки главной */
+body.sk .side .sk-btn--primary:hover { background: var(--accent); }
+body.sk .side .sk-btn--primary:active { background: var(--accent-hover); }
+body.sk .side__flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+/* контурные кнопки на главной — с тёмной подложкой: линия графика проходит под ними и не перечёркивает надпись */
+[data-page] main .sk-btn--secondary { background: rgba(26, 35, 48, 0.82); }
+[data-page] main .sk-btn--secondary:hover { background: #22324A; }
+/* тексты, что стояли прямо на фоне, — на том же дымчатом стекле, что карточки: иначе линии графика шли под строками.
+   «О нас»: «3 причины»; «Услуги»: описания разделов и «Результаты» (8 декабря 2026) */
+[data-page="about"] .about-timeline,
+[data-page="services"] .svc-block .sk-grid > :first-child,
+[data-page="services"] [aria-labelledby="svr-h"] .sk-container { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--site-glass-tint);
+  -webkit-backdrop-filter: blur(var(--site-tile-frost)); backdrop-filter: blur(var(--site-tile-frost));
+  box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-sm); }
+
+/* ================= межбуквенный интервал (6 декабря 2026) =================
+   Alegreya Sans от природы плотный: буквы стоят тесно, особенно на тёмном фоне и в крупных заголовках,
+   где дизайн-система ещё и поджимала их отрицательным интервалом. Даём воздух: текст +0,02em,
+   подзаголовки и кнопки +0,01em, крупные заголовки и цифры без поджатия. В em — растёт вместе с размером. */
+.sk, .sk input, .sk textarea, .sk select { letter-spacing: 0.02em; }
+.sk .sk-btn, .sk button { letter-spacing: 0.01em; }
+.t-heading, .t-subheading, .t-intro, .sk-step__title, .site-title, .home-call__phone { letter-spacing: 0.01em; }
+.t-display-xl, .t-display-l, .t-display-m, .t-stat, .sk-stat__value { letter-spacing: 0.005em; }
+.side__logo-text b { letter-spacing: 0; }   /* надпись логотипа — как на sherikkon.uz, её не трогаем */
