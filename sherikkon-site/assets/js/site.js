@@ -301,24 +301,29 @@ document.addEventListener('click', e => {
 });
 addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
 
-/* ================= живой фон «Рост бизнеса»: главная, «Услуги», «Проекты», «Контакты» =================
-   Тот же график, что на остальных страницах (сетка, столбики, линия роста с отметками, пунктир тренда),
+/* ================= живой фон «Рост бизнеса»: главная, «Проекты», «Контакты» =================
+   График роста: сетка, столбики, линия роста с отметками и заливкой (пунктир тренда над линией убран по решению клиента
+   8 декабря 2026),
    но на графитово-синем и в движении. Цикл 18 секунд: одной волной слева направо, с одинаковой скоростью,
-   прорисовываются линия роста, пунктир тренда и заливка, поднимаются столбики и вспыхивают отметки;
+   прорисовываются линия роста и заливка, поднимаются столбики и вспыхивают отметки;
    на последней точке пульсирует оранжевая отметка «сейчас».
    Потом линия гаснет, столбики опускаются — и всё сначала. Слой закреплён: контент едет поверх.
    Двигаются только transform и opacity; в спрятанной вкладке браузер анимацию не рисует.
    «Уменьшить движение» в системе — график сразу стоит дорисованным, без анимации. */
 (function liveGrowth(){
-  if (document.body.dataset.page === 'about') return;   // на всех страницах, кроме «О нас» — там свой сюжет (liveTeam)
+  if (document.body.dataset.page !== 'home') return;   // только главная; у остальных страниц свои сюжеты (liveTeam, liveAudit, liveContact, liveProjects)
   const P = 18000;                                  // длина цикла, мс
   const DRAW = [0.10, 0.50];                        // волна идёт слева направо с 10% по 50% цикла (≈ 7 с)
-  const W = 1340;                                   // ширина, которую проходит волна: до конца линии с запасом на её скругление
   const OUT = [0.84, 0.92];                         // гаснет с 84% по 92%
-  const PTS = [[0,770],[160,735],[320,752],[480,655],[640,682],[800,560],[960,585],[1120,430],[1220,452],[1320,318]];
+  // на главной график по центру и выше (решение клиента 8 декабря 2026): линия сдвинута вправо на 60 и стоит симметрично
+  // столбикам (60…1380), а весь график поднят на 110 и стоит посередине окна, а не прижат к нижнему краю
+  const HOME = document.body.dataset.page === 'home';
+  const DX = HOME ? 60 : 0, DY = HOME ? -110 : 0;
+  const PTS = [[0,770],[160,735],[320,752],[480,655],[640,682],[800,560],[960,585],[1120,430],[1220,452],[1320,318]].map(p => [p[0] + DX, p[1]]);
+  PTS.unshift([-20, 788]);                           // линия начинается от левого края окна (продолжает первый отрезок)
+  const W = PTS[PTS.length - 1][0] + 20;             // ширина, которую проходит волна: до конца линии с запасом на её скругление
   const BARS = [[19,40],[79,91],[139,71],[199,77],[259,110],[319,110],[379,109],[439,138],[499,147],[559,146],[619,161],[679,168],[739,186],[799,168],[859,183],[919,208],[979,216],[1039,195],[1099,233],[1159,233],[1219,262],[1279,266],[1339,244],[1399,271]];
   const line = PTS.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
-  const trend = PTS.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + (p[1] - 150)).join(' ');
   let grid = '';
   for (let x = 60; x < 1440; x += 60) grid += 'M' + x + ' 0V900';
   for (let y = 60; y < 900; y += 60) grid += 'M0 ' + y + 'H1440';
@@ -327,7 +332,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   wrap.className = 'site-live';
   wrap.setAttribute('aria-hidden', 'true');
   wrap.innerHTML =
-    '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" focusable="false">' +
+    '<svg viewBox="0 0 1440 900" preserveAspectRatio="' + (HOME ? 'xMidYMid' : 'xMidYMax') + ' slice" focusable="false">' +
     '<defs>' +
       '<radialGradient id="liveGlow" cx="0.8" cy="0.55" r="0.75"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".13"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="liveBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".13"/><stop offset="1" stop-color="#5AA9E6" stop-opacity=".02"/></linearGradient>' +
@@ -336,42 +341,45 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     '</defs>' +
     '<rect width="1440" height="900" fill="url(#liveGlow)"/>' +
     '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
+    '<g transform="translate(0 ' + DY + ')">' +
     '<g class="site-live__bars" fill="url(#liveBar)">' + BARS.map(b => '<rect x="' + b[0] + '" y="' + (860 - b[1]) + '" width="22" height="' + b[1] + '" rx="4"/>').join('') + '</g>' +
     '<path d="M0 860H1440" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5"/>' +
     '<g class="site-live__drawn" clip-path="url(#liveReveal)">' +
-    '<path class="site-live__area" d="' + line + ' L' + end[0] + ' 860 L0 860 Z" fill="url(#liveArea)"/>' +
-    '<path class="site-live__trend" d="' + trend + '" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2" stroke-dasharray="8 8" fill="none" stroke-linecap="round"/>' +
+    '<path class="site-live__area" d="' + line + ' L' + end[0] + ' 860 L' + PTS[0][0] + ' 860 Z" fill="url(#liveArea)"/>' +
     '<g class="site-live__line">' +
       '<path d="' + line + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<path d="' + line + '" stroke="#5AA9E6" stroke-opacity=".62" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
     '</g>' +
     '</g>' +
-    '<g class="site-live__dots" fill="#1A2330" stroke="#5AA9E6" stroke-width="2.5">' + PTS.slice(1, -1).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5"/>').join('') + '</g>' +
+    '<g class="site-live__dots" fill="#1A2330" stroke="#5AA9E6" stroke-width="2.5">' + PTS.slice(2, -1).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5"/>').join('') + '</g>' +
     '<g class="site-live__now">' +
       '<circle class="site-live__ring" cx="' + end[0] + '" cy="' + end[1] + '" r="7" fill="none" stroke="#F6882B" stroke-width="2"/>' +
       '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="7" fill="#F6882B"/>' +
+    '</g>' +
     '</g>' +
     '</svg>';
   document.body.prepend(wrap);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wrap.animate) return;   // без движения: график уже дорисован
 
   const run = (el, frames, opt) => el.animate(frames, Object.assign({ duration: P, iterations: Infinity }, opt));
-  // всё идёт одной волной слева направо (решение клиента 8 декабря 2026): линия, пунктир тренда, заливка и столбики
+  // всё идёт одной волной слева направо (решение клиента 8 декабря 2026): линия, заливка и столбики
   // продвигаются с одинаковой скоростью по горизонтали — насколько ушла линия, настолько же и остальные.
   // Время, когда волна доходит до x: доля цикла пропорциональна x.
   const at = x => DRAW[0] + (DRAW[1] - DRAW[0]) * Math.min(1, Math.max(0, x / W));
 
-  // линия, пунктир и заливка открываются одной «шторкой»: прямоугольник обрезки растёт по ширине
+  // линия и заливка открываются одной «шторкой»: прямоугольник обрезки растёт по ширине
   run(wrap.querySelector('.site-live__sweep'), [
     { offset: 0, transform: 'scaleX(0)' }, { offset: DRAW[0], transform: 'scaleX(0)' },
     { offset: DRAW[1], transform: 'scaleX(1)' }, { offset: OUT[1], transform: 'scaleX(1)' },
     { offset: OUT[1] + 0.01, transform: 'scaleX(0)' }, { offset: 1, transform: 'scaleX(0)' }]);
+  // гаснет и остаётся невидимой, пока шторка сворачивается обратно: иначе сворачивание было видно как быстрый
+  // откат линии назад (замечание клиента 8 декабря 2026); видимость возвращается, когда шторка уже свёрнута
   run(wrap.querySelector('.site-live__drawn'), [
     { offset: 0, opacity: 1 }, { offset: OUT[0], opacity: 1 }, { offset: OUT[1], opacity: 0 },
-    { offset: OUT[1] + 0.01, opacity: 1 }, { offset: 1, opacity: 1 }]);
+    { offset: OUT[1] + 0.015, opacity: 0 }, { offset: OUT[1] + 0.016, opacity: 1 }, { offset: 1, opacity: 1 }]);
   // отметки: вспыхивают, когда до них доходит волна
   wrap.querySelectorAll('.site-live__dots circle').forEach((c, i) => {
-    const t = at(PTS[i + 1][0]);
+    const t = at(PTS[i + 2][0]);                     // отметки — с третьей точки: первые две — край окна и начало линии
     run(c, [
       { offset: 0, transform: 'scale(0)', opacity: 1 }, { offset: t - 0.002, transform: 'scale(0)', opacity: 1 },
       { offset: t + 0.012, transform: 'scale(1.5)', opacity: 1 }, { offset: t + 0.03, transform: 'scale(1)', opacity: 1 },
@@ -416,6 +424,8 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
   // знак Sherikkon (assets/logo/sherikkon-mark.svg, 70×40): контуры частей и их цвета как в логотипе
   const MARK = [["M58.5042 24.5285C58.5042 27.3544 57.8212 28.5978 56.1139 29.276C54.7481 29.8411 53.6098 29.9542 48.4878 30.0672C47.8049 35.4929 45.3008 38.0927 40.1789 39.223C39.8374 39.3361 39.3821 39.3361 38.813 39.4491C40.1789 39.4491 41.6585 39.4491 43.252 39.4491C51.1058 39.4491 55.7724 39.3361 58.1627 39.11C64.3091 38.6579 67.3823 37.0754 68.9758 33.7974C69.7725 32.1018 70.0002 30.1802 70.0002 24.5285H58.5042Z","#F6882B"],["M47.0081 9.26886C57.1383 9.26886 57.935 9.60796 58.1627 13.9033H69.5449V12.6599C69.5449 7.00816 68.0652 3.50408 64.8782 1.92159C61.5773 0.339104 58.3903 0 43.8211 0C42.4553 0 41.2032 0 39.9512 0C41.2032 0.339105 42.1138 0.791244 43.0244 1.35642C45.6423 3.05194 46.6667 5.1996 47.0081 9.26886Z","#F6882B"],["M24.8133 30.2933C25.3824 30.2933 25.9515 30.2933 26.293 30.2933C26.293 30.2933 26.6344 30.2933 27.2035 30.2933C27.7727 30.2933 28.4556 30.2933 29.2523 30.1803C29.3662 30.1803 29.3662 30.1803 29.48 30.1803H29.5938C29.9353 30.1803 30.3906 30.1802 30.8458 30.0672C31.1873 30.0672 31.6426 29.9542 31.9841 29.9542C32.0979 29.9542 32.0979 29.9542 32.2117 29.9542C32.2117 29.9542 32.4394 29.9542 32.7808 29.8411C33.6914 29.7281 34.2605 29.502 34.602 29.276C34.7158 29.276 34.7158 29.1629 34.8296 29.1629C34.4881 28.9369 34.0329 28.7108 33.6914 28.3717C33.6914 28.3717 33.3499 28.0326 33.1223 27.6935C32.4393 26.6762 32.2117 24.9806 32.2117 20.2332C32.2117 15.1466 32.4393 13.112 33.2361 11.8686C33.4637 11.5295 33.6914 11.3034 33.8052 11.1904C33.8052 11.1904 33.8052 11.1904 33.8052 11.0774C33.8052 10.8513 33.6914 10.7383 33.5776 10.6252C33.5776 10.6252 33.5776 10.6252 33.5776 10.5122C33.5776 10.3991 33.4638 10.3991 33.3499 10.2861C33.1223 10.06 32.8946 9.94701 32.5532 9.83397C32.5532 9.83397 32.5532 9.83397 32.4394 9.83397C32.3255 9.83397 32.2117 9.72094 32.0979 9.72094C31.9841 9.72094 31.7564 9.60791 31.6426 9.60791C31.6426 9.60791 31.6426 9.60791 31.5288 9.60791C31.1873 9.49487 30.9597 9.49487 30.3906 9.49487C29.8214 9.49487 29.2523 9.38184 28.7971 9.38184C28.6832 9.38184 28.5694 9.38184 28.4556 9.38184C28.0003 9.38184 27.6588 9.38184 27.2035 9.38184C27.2035 9.38184 27.2035 9.38184 27.0897 9.38184H26.9759C26.7483 9.38184 26.6344 9.38184 26.5206 9.38184C26.1791 9.38184 25.9515 9.38184 25.7239 9.38184C25.61 9.38184 25.61 9.38184 25.4962 9.38184C25.3824 9.38184 25.3824 9.38184 25.3824 9.38184C24.6995 9.38184 23.9027 9.38184 23.2198 9.38184C22.423 9.38184 21.7401 9.38184 20.9433 9.38184C20.3742 12.3207 19.9189 16.0509 19.9189 20.1201C19.9189 24.0764 20.2604 27.5804 20.8295 30.5194C22.423 30.2933 23.7889 30.2933 24.8133 30.2933Z","#F6882B"],["M20.2603 15.9379H18.0977C14.2277 15.8248 13.8863 15.8248 13.0895 15.5988C11.0407 15.1466 9.9025 13.7902 9.9025 11.7556C9.9025 8.70364 11.8375 7.91239 14.9107 7.68632C16.1627 7.57329 18.7806 7.57329 21.5123 7.46026V7.57329L21.6262 7.46026C22.5367 7.46026 24.0164 7.46026 25.8376 7.46026C26.5205 7.46026 26.6343 7.46026 27.0896 7.46026C29.1384 7.46026 30.3904 7.57329 31.6425 7.68632C32.0978 7.79936 32.3254 7.79936 32.4392 7.79936C33.0083 7.9124 33.9189 8.13846 34.6018 8.92971C35.3986 9.83399 35.5124 10.9643 35.5124 11.3034H45.5287C45.5287 10.6252 45.5287 9.94702 45.4149 9.38185C45.1873 5.87777 44.2767 4.18224 42.3417 2.82583C40.2929 1.46941 37.7889 1.01727 30.5043 0.904233C28.4555 0.904233 26.0652 0.791199 23.1058 0.791199C14.5692 0.791199 10.0163 1.1303 7.05696 1.92155C1.82115 3.16493 0 5.76473 0 12.4338C0 17.4073 1.13822 20.2332 3.6423 21.5896C6.03256 22.833 8.87811 23.1721 15.9351 23.1721H20.4879H26.7481C29.7075 23.1721 31.301 23.1721 32.2116 23.2851C33.3498 23.3982 33.6913 23.5112 34.3742 23.7373C35.9677 24.3025 36.9921 25.7719 36.9921 27.6935C36.9921 28.2587 36.8783 28.7108 36.7645 29.0499C36.7645 29.276 36.6506 29.5021 36.5368 29.7281C36.1954 30.2933 35.7401 30.6324 35.6262 30.8585C34.8295 31.4236 34.0327 31.5367 33.236 31.7627C33.0083 31.7627 32.8945 31.7628 32.7807 31.8758C31.0734 32.1019 29.2522 32.2149 27.0896 32.2149C26.7481 32.2149 26.2928 32.2149 25.7237 32.2149C24.3579 32.2149 22.992 32.2149 21.6262 32.2149C21.5123 32.2149 21.3985 32.2149 21.2847 32.2149C21.1709 32.2149 21.1709 32.2149 21.057 32.2149C20.9432 32.2149 20.9432 32.2149 20.8294 32.2149C17.7562 32.2149 13.7724 32.1019 12.5204 31.5367C10.8131 30.8585 10.3578 29.8412 10.244 27.8065H0.11382C0.11382 28.2587 0.11382 28.7108 0.11382 28.9369C0.11382 33.2322 1.13822 35.945 3.30084 36.9624C6.60167 38.6579 9.56104 38.8839 22.992 38.8839C25.2685 38.8839 27.3172 38.8839 29.1384 38.7709C34.1466 38.6579 37.9027 38.3188 40.0653 37.8666C44.5043 36.9624 46.5531 34.8147 47.1223 30.2933C47.2361 29.389 47.3499 28.2587 47.3499 27.1283C47.3499 19.7811 44.732 16.8421 37.7889 16.503C36.6506 16.39 34.3742 16.39 32.4392 16.277C31.0734 16.277 29.9352 16.1639 29.4799 16.1639H20.2603V15.9379Z","#095486"]];
+  // цвета знака, заранее смешанные с фоном на 32% — знак приглушён, но непрозрачен: дорожки под буквами не просвечивают
+  const MDIM = { '#095486': '#15334C', '#F6882B': '#604330' };
   const K = 5, MW = 70 * K, MH = 40 * K;            // масштаб знака: ширина 350
   const C = [720, 450];                              // середина знака — центр экрана
   const MX = C[0] - MW / 2, MY = C[1] - MH / 2;
@@ -468,8 +478,8 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     '<g class="site-live__halo" opacity=".6"><circle class="site-live__ring" cx="' + C[0] + '" cy="' + C[1] + '" r="' + (MW * 0.62) + '" fill="none" stroke="#F6882B" stroke-width="2"/></g>' +
     // сам знак: синяя «S» — фирменного цвета с тонкой светлой кромкой, иначе на тёмном фоне её не видно;
     // весь знак полупрозрачный — по нему идёт текст первого экрана, и белый текст на ярко-оранжевом не читался бы
-    '<g opacity=".32"><g class="site-live__mark"><g transform="translate(' + MX + ' ' + MY + ') scale(' + K + ')">' +
-      MARK.map(m => '<path class="site-live__piece" d="' + m[0] + '" fill="' + m[1] + '"' + (m[1] === '#095486' ? ' stroke="#5AA9E6" stroke-width=".35" stroke-linejoin="round"' : '') + '/>').join('') +
+    '<g><g class="site-live__mark"><g transform="translate(' + MX + ' ' + MY + ') scale(' + K + ')">' +
+      MARK.map(m => '<path class="site-live__piece" d="' + m[0] + '" fill="' + MDIM[m[1]] + '"' + (m[1] === '#095486' ? ' stroke="#2F4E6A" stroke-width=".35" stroke-linejoin="round"' : '') + '/>').join('') +
     '</g></g></g>' +
     '<g fill="#1A2330" stroke="#5AA9E6" stroke-width="3">' +
       TEAM.map(p => '<circle class="site-live__node site-live__member" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>').join('') +
@@ -545,6 +555,488 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
       { transform: 'translate(' + b[0] + 'px,' + b[1] + 'px) scale(1)', opacity: 0 }],
       { duration: 2400 + (i % 3) * 400, delay: i * 330, iterations: Infinity, easing: 'cubic-bezier(.45,0,.55,1)' });
   });
+})();
+
+/* ================= живой фон «Услуги»: «Оценка → улучшение → рост» =================
+   Тот же язык, что у графика главной (сетка, синие столбики, линия роста с отметками, оранжевая точка
+   с пульсирующим кольцом), сюжет — по тексту «Оценки бизнеса»: «изучим все бизнес-процессы… оценим сегодняшнюю
+   ситуацию… поможем улучшить те области вашего бизнеса, которые наиболее критичны».
+   1) появляются столбики — показатели бизнеса, неровные, часть заметно проседает;
+   2) оценка: слева направо проходит линия-сканер; проседающие столбики загораются оранжевым, над ними — отметка;
+   3) улучшение: оранжевые столбики подтягиваются вверх и становятся синими, остальные тоже чуть подрастают;
+   4) рост: над столбиками волной слева направо прорисовывается линия роста, в конце — оранжевая точка «сейчас».
+   Цикл 20 секунд, потом картина гаснет и начинается сначала (сброс идёт, пока она невидима).
+   Картина по центру и целиком в окне (слой meet), сетка заполняет всё окно (слой slice).
+   Двигаются только transform и opacity; в спрятанной вкладке браузер анимацию не рисует.
+   «Уменьшить движение» в системе — картина сразу стоит в финале: ровные столбики и линия роста. */
+(function liveAudit(){
+  if (document.body.dataset.page !== 'services') return;
+  const P = 20000;                                   // длина цикла, мс
+  const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
+  const SCAN = [0.10, 0.38];                         // сканер идёт слева направо
+  const FIX = 0.42;                                  // с этого момента критичные столбики подтягиваются
+  const GROW = [0.58, 0.76];                         // волна линии роста
+  const N = 16, BW = 28, STEP = 66, X0 = 720 - ((N - 1) * STEP + BW) / 2, BASE = 600;   // основание поднято, чтобы проседающие столбики были видны над карточками
+  const H = [100, 108, 116, 126, 136, 148, 160, 174, 190, 208, 228, 250, 274, 300, 328, 358];   // финальные высоты — рост ускоряется; слева пологий, чтобы линия не подходила к абзацу
+  const WEAK = [1, 4, 7, 13];                        // проседающие, «наиболее критичные» области
+  const LOW = i => WEAK.includes(i) ? 0.55 : 0.88;   // с какой доли высоты столбик начинает
+  const SX = [X0 - 40, X0 + (N - 1) * STEP + BW + 40];   // откуда и докуда идёт сканер
+  const cx = i => X0 + i * STEP + BW / 2;
+  const PTS = H.map((h, i) => [i === 0 ? X0 : i === N - 1 ? X0 + (N - 1) * STEP + BW : cx(i), BASE - h - 36]);   // от края первого столбика до края последнего
+  const SCAN_TOP = BASE - H[N - 1] - 70;             // сканер выше самого высокого столбика и линии роста
+  const LX = [PTS[0][0] - 10, PTS[N - 1][0] + 20];   // откуда и докуда открывается линия роста
+  let grid = '';
+  for (let x = 60; x < 1440; x += 60) grid += 'M' + x + ' 0V900';
+  for (let y = 60; y < 900; y += 60) grid += 'M0 ' + y + 'H1440';
+  const line = PTS.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  const end = PTS[N - 1];
+  const wrap = document.createElement('div');
+  wrap.className = 'site-live';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+    '<defs>' +
+      '<radialGradient id="aGlow" cx="0.5" cy="0.55" r="0.6"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".12"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="aBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".42"/><stop offset="1" stop-color="#5AA9E6" stop-opacity=".06"/></linearGradient>' +
+      '<linearGradient id="aWeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6882B" stop-opacity=".75"/><stop offset="1" stop-color="#F6882B" stop-opacity=".12"/></linearGradient>' +
+      '<linearGradient id="aArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".14"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="aScan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5AA9E6" stop-opacity="0"/><stop offset="1" stop-color="#5AA9E6" stop-opacity=".16"/></linearGradient>' +
+      '<clipPath id="aReveal"><rect class="site-live__sweep" width="' + LX[1] + '" height="900"/></clipPath>' +
+    '</defs>' +
+    '<rect width="1440" height="900" fill="url(#aGlow)"/>' +
+    '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
+    // сетка и отсвет заполняют всё окно, сама картина вписывается в окно целиком и стоит по центру
+    '</svg><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+    '<g class="site-live__scene">' +
+    // столбики: синий и оранжевый слой в одной колонке, колонка растёт целиком
+    '<g class="site-live__cols">' + H.map((h, i) => '<g class="site-live__col">' +
+      '<rect x="' + (X0 + i * STEP) + '" y="' + (BASE - h) + '" width="' + BW + '" height="' + h + '" rx="5" fill="url(#aBar)"/>' +
+      (WEAK.includes(i) ? '<rect class="site-live__weak" x="' + (X0 + i * STEP) + '" y="' + (BASE - h) + '" width="' + BW + '" height="' + h + '" rx="5" fill="url(#aWeak)" opacity="0"/>' : '') +
+      '</g>').join('') + '</g>' +
+    '<path d="M' + (X0 - 30) + ' ' + BASE + 'H' + (SX[1] - 10) + '" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5"/>' +
+    // отметки над критичными столбиками — кольцо с точкой, на уровне верха проседающего столбика
+    '<g class="site-live__flags" fill="none" stroke="#F6882B" stroke-width="2">' + WEAK.map(i => {
+      const y = BASE - H[i] * LOW(i) - 24;
+      return '<g class="site-live__flag" opacity="0"><circle cx="' + cx(i) + '" cy="' + y + '" r="9"/><circle cx="' + cx(i) + '" cy="' + y + '" r="3" fill="#F6882B" stroke="none"/></g>';
+    }).join('') + '</g>' +
+    // сканер: вертикальная линия со светлым шлейфом позади
+    '<g class="site-live__scan" opacity="0"><rect x="-90" y="' + SCAN_TOP + '" width="90" height="' + (BASE + 10 - SCAN_TOP) + '" fill="url(#aScan)"/>' +
+      '<path d="M0 ' + SCAN_TOP + 'V' + (BASE + 10) + '" stroke="#5AA9E6" stroke-opacity=".8" stroke-width="2"/></g>' +
+    // линия роста с заливкой, открывается волной
+    '<g class="site-live__drawn" clip-path="url(#aReveal)">' +
+      '<path d="' + line + ' L' + end[0] + ' ' + BASE + ' L' + PTS[0][0] + ' ' + BASE + ' Z" fill="url(#aArea)"/>' +
+      '<path d="' + line + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="' + line + '" stroke="#5AA9E6" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '</g>' +
+    '<g class="site-live__dots" fill="#1A2330" stroke="#5AA9E6" stroke-width="2.5">' + PTS.slice(0, -1).filter((_, i) => i % 3 === 0).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5"/>').join('') + '</g>' +
+    '<g class="site-live__now">' +
+      '<circle class="site-live__ring" cx="' + end[0] + '" cy="' + end[1] + '" r="7" fill="none" stroke="#F6882B" stroke-width="2"/>' +
+      '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="7" fill="#F6882B"/>' +
+    '</g>' +
+    '</g>' +
+    '</svg>';
+  document.body.prepend(wrap);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wrap.animate) return;   // без движения: картина в финале
+
+  const run = (el, frames, opt) => el.animate(frames, Object.assign({ duration: P, iterations: Infinity }, opt));
+  const scanAt = x => SCAN[0] + (SCAN[1] - SCAN[0]) * (x - SX[0]) / (SX[1] - SX[0]);
+  const growAt = x => GROW[0] + (GROW[1] - GROW[0]) * Math.min(1, Math.max(0, (x - LX[0]) / (LX[1] - LX[0])));
+  const RESET = OUT[1] + 0.01;                       // всё возвращается в начало, пока картина невидима
+
+  // вся картина гаснет в конце и остаётся невидимой, пока её части возвращаются в начало
+  run(wrap.querySelector('.site-live__scene'), [
+    { offset: 0, opacity: 1 }, { offset: OUT[0], opacity: 1 }, { offset: OUT[1], opacity: 0 },
+    { offset: 0.99, opacity: 0 }, { offset: 1, opacity: 1 }]);
+  // 1) столбики появляются; 3) подтягиваются: критичные — с нижней доли до полной высоты, остальные — чуть-чуть
+  let k = 0;
+  wrap.querySelectorAll('.site-live__col').forEach((g, i) => {
+    const weak = WEAK.includes(i), low = 'scaleY(' + LOW(i) + ')';
+    const s = weak ? FIX + (k++) * 0.025 : FIX + 0.03;
+    run(g, [
+      { offset: 0, transform: 'scaleY(0)' }, { offset: 0.01 + i * 0.003, transform: 'scaleY(0)', easing: 'cubic-bezier(.16,1,.3,1)' },
+      { offset: 0.07 + i * 0.003, transform: low }, { offset: s, transform: low, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      { offset: s + 0.08, transform: 'scaleY(1)' }, { offset: RESET, transform: 'scaleY(1)' },
+      { offset: RESET + 0.001, transform: 'scaleY(0)' }, { offset: 1, transform: 'scaleY(0)' }]);
+  });
+  // 2) оценка: сканер проходит слева направо; критичный столбик загорается оранжевым, когда сканер до него доходит,
+  //    и снова становится синим, пока подтягивается вверх
+  run(wrap.querySelector('.site-live__scan'), [
+    { offset: 0, transform: 'translateX(' + SX[0] + 'px)', opacity: 0 }, { offset: SCAN[0] - 0.02, transform: 'translateX(' + SX[0] + 'px)', opacity: 0 },
+    { offset: SCAN[0], transform: 'translateX(' + SX[0] + 'px)', opacity: 1 }, { offset: SCAN[1], transform: 'translateX(' + SX[1] + 'px)', opacity: 1 },
+    { offset: SCAN[1] + 0.03, transform: 'translateX(' + SX[1] + 'px)', opacity: 0 }, { offset: 1, transform: 'translateX(' + SX[1] + 'px)', opacity: 0 }]);
+  k = 0;
+  wrap.querySelectorAll('.site-live__weak').forEach((r, j) => {
+    const t = scanAt(X0 + WEAK[j] * STEP), s = FIX + (k++) * 0.025;
+    run(r, [
+      { offset: 0, opacity: 0 }, { offset: t, opacity: 0 }, { offset: t + 0.015, opacity: 1 },
+      { offset: s + 0.02, opacity: 1 }, { offset: s + 0.09, opacity: 0 }, { offset: 1, opacity: 0 }]);
+  });
+  k = 0;
+  wrap.querySelectorAll('.site-live__flag').forEach((f, j) => {
+    const t = scanAt(X0 + WEAK[j] * STEP), s = FIX + (k++) * 0.025;
+    run(f, [
+      { offset: 0, opacity: 0, transform: 'scale(0)' }, { offset: t, opacity: 0, transform: 'scale(0)' },
+      { offset: t + 0.012, opacity: 1, transform: 'scale(1.4)' }, { offset: t + 0.03, opacity: 1, transform: 'scale(1)' },
+      { offset: s, opacity: 1, transform: 'scale(1)' }, { offset: s + 0.04, opacity: 0, transform: 'scale(.6)' }, { offset: 1, opacity: 0, transform: 'scale(0)' }]);
+  });
+  // 4) рост: линия с заливкой открывается волной, отметки вспыхивают, когда волна до них доходит
+  run(wrap.querySelector('.site-live__sweep'), [
+    { offset: 0, transform: 'scaleX(0)' }, { offset: GROW[0], transform: 'scaleX(' + (LX[0] / LX[1]).toFixed(4) + ')' },
+    { offset: GROW[1], transform: 'scaleX(1)' }, { offset: RESET, transform: 'scaleX(1)' },
+    { offset: RESET + 0.001, transform: 'scaleX(0)' }, { offset: 1, transform: 'scaleX(0)' }]);
+  const pop = (el, t, big) => run(el, [
+    { offset: 0, transform: 'scale(0)' }, { offset: t, transform: 'scale(0)' },
+    { offset: t + 0.012, transform: 'scale(' + big + ')' }, { offset: t + 0.03, transform: 'scale(1)' },
+    { offset: RESET, transform: 'scale(1)' }, { offset: RESET + 0.001, transform: 'scale(0)' }, { offset: 1, transform: 'scale(0)' }]);
+  const dotPts = PTS.slice(0, -1).filter((_, i) => i % 3 === 0);
+  wrap.querySelectorAll('.site-live__dots circle').forEach((c, i) => pop(c, growAt(dotPts[i][0]), 1.5));
+  pop(wrap.querySelector('.site-live__now'), growAt(end[0]), 1.4);
+  wrap.querySelector('.site-live__ring').animate(
+    [{ transform: 'scale(1)', opacity: 0.7 }, { transform: 'scale(3.2)', opacity: 0 }],
+    { duration: 2400, iterations: Infinity, easing: 'cubic-bezier(.16,1,.3,1)' });
+})();
+
+/* ================= живой фон «Контакты»: «Обращение → новый уровень» =================
+   По заголовку страницы: «Давайте обсудим, как вывести ваш бизнес на новый уровень!» — в языке графика главной
+   (сетка, синие кольца-отметки, линия с заливкой, оранжевая точка с пульсирующим кольцом).
+   1) обращение: внизу слева появляется клиент (синее кольцо), вверху справа — Sherikkon (оранжевое кольцо);
+      между ними прорисовывается связь, и по ней огоньки бегут туда и обратно — разговор;
+   2) новый уровень: от клиента ступенями поднимается линия, по ней взбирается оранжевая точка, на каждой ступени
+      вспыхивает отметка и проступает пунктир уровня; на верхней ступени точка приходит к Sherikkon, тот отвечает волной.
+   Цикл 16 секунд, потом картина гаснет и начинается сначала (сброс идёт, пока она невидима).
+   Сетка заполняет всё окно (слой slice), картина целиком в окне (слой meet), справа от текста и над карточками.
+   «Уменьшить движение» в системе — картина сразу стоит в финале: ступени пройдены, точка у Sherikkon. */
+(function liveContact(){
+  if (document.body.dataset.page !== 'contacts') return;
+  const P = 16000;                                   // длина цикла, мс
+  const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
+  const RESET = OUT[1] + 0.01;
+  const A = [930, 500], H = [1300, 200];             // клиент и Sherikkon
+  const CLIMB = [0.44, 0.68];                        // подъём по ступеням
+  // ступени: от клиента вправо, вверх, … до уровня Sherikkon
+  const STAIR = [A, [990, 500], [990, 425], [1070, 425], [1070, 350], [1150, 350], [1150, 275], [1230, 275], [1230, 200], H];
+  const LEVELS = [2, 4, 6, 8];                       // вершины, где начинается новая ступень
+  const seg = STAIR.slice(1).map((p, i) => Math.hypot(p[0] - STAIR[i][0], p[1] - STAIR[i][1]));
+  const LEN = seg.reduce((s, d) => s + d, 0);
+  const cum = [0]; seg.forEach(d => cum.push(cum[cum.length - 1] + d));
+  const atLen = i => CLIMB[0] + (CLIMB[1] - CLIMB[0]) * cum[i] / LEN;   // когда точка проходит вершину i
+  const stair = STAIR.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  const TALK = [0.15, 0.21, 0.27, 0.33];             // огоньки разговора: туда, обратно, туда, обратно
+  const TRIP = 0.05;
+  let grid = '';
+  for (let x = 60; x < 1440; x += 60) grid += 'M' + x + ' 0V900';
+  for (let y = 60; y < 900; y += 60) grid += 'M0 ' + y + 'H1440';
+  const wrap = document.createElement('div');
+  wrap.className = 'site-live';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+    '<defs>' +
+      '<radialGradient id="cGlow" cx="0.75" cy="0.4" r="0.6"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".12"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<rect width="1440" height="900" fill="url(#cGlow)"/>' +
+    '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
+    '</svg><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+    '<defs>' +
+      '<linearGradient id="cArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".16"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></linearGradient>' +
+      '<clipPath id="cReveal"><rect class="site-live__sweep" width="' + H[0] + '" height="900"/></clipPath>' +
+      '<radialGradient id="cHub"><stop offset="0" stop-color="#F6882B" stop-opacity=".22"/><stop offset="1" stop-color="#F6882B" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<g class="site-live__scene">' +
+      '<circle class="site-live__glow" cx="' + H[0] + '" cy="' + H[1] + '" r="170" fill="url(#cHub)"/>' +
+      '<path d="M' + (A[0] - 40) + ' ' + A[1] + 'H' + (H[0] + 50) + '" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="1.5"/>' +
+      // уровни: пунктир от каждой ступени вправо — «новый уровень»
+      '<g class="site-live__levels" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="6 8">' +
+        LEVELS.map(i => '<path d="M' + STAIR[i][0] + ' ' + STAIR[i][1] + 'H' + (H[0] + 50) + '"/>').join('') +
+      '</g>' +
+      '<path class="site-live__area" d="' + stair + ' V' + A[1] + ' Z" fill="url(#cArea)" clip-path="url(#cReveal)"/>' +
+      // связь-разговор между клиентом и Sherikkon
+      '<path class="site-live__talk" d="M' + A[0] + ' ' + A[1] + 'L' + H[0] + ' ' + H[1] + '" stroke="#5AA9E6" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" fill="none" opacity="0"/>' +
+      '<g class="site-live__pulses">' + TALK.map((_, i) => '<circle r="4" fill="' + (i % 2 ? '#F6882B' : '#EEF1F5') + '" opacity="0"/>').join('') + '</g>' +
+      // ступени роста
+      '<path class="site-live__stair" d="' + stair + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path class="site-live__stair" d="' + stair + '" stroke="#5AA9E6" stroke-opacity=".75" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<g class="site-live__dots" fill="#1A2330" stroke="#5AA9E6" stroke-width="2.5">' +
+        LEVELS.slice(0, -1).map(i => '<circle cx="' + STAIR[i][0] + '" cy="' + STAIR[i][1] + '" r="5"/>').join('') +
+      '</g>' +
+      // клиент
+      '<circle class="site-live__node site-live__client" cx="' + A[0] + '" cy="' + A[1] + '" r="8" fill="#1A2330" stroke="#5AA9E6" stroke-width="3"/>' +
+      // Sherikkon: оранжевое кольцо, волна-ответ, постоянная пульсация
+      '<g class="site-live__hub">' +
+        '<circle class="site-live__ring site-live__answer" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="none" stroke="#F6882B" stroke-width="2" opacity="0"/>' +
+        '<circle class="site-live__ring site-live__beat" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="none" stroke="#F6882B" stroke-width="2"/>' +
+        '<circle class="site-live__node" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="#1A2330" stroke="#F6882B" stroke-width="3"/>' +
+      '</g>' +
+      // оранжевая точка — бизнес клиента; в финале стоит в центре кольца Sherikkon
+      '<circle class="site-live__climber" cx="' + H[0] + '" cy="' + H[1] + '" r="6" fill="#F6882B"/>' +
+    '</g>' +
+    '</svg>';
+  document.body.prepend(wrap);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wrap.animate) return;   // без движения: финал
+
+  const run = (el, frames, opt) => el.animate(frames, Object.assign({ duration: P, iterations: Infinity }, opt));
+  const pop = (el, t, big) => run(el, [
+    { offset: 0, transform: 'scale(0)' }, { offset: t, transform: 'scale(0)' },
+    { offset: t + 0.012, transform: 'scale(' + big + ')' }, { offset: t + 0.03, transform: 'scale(1)' },
+    { offset: RESET, transform: 'scale(1)' }, { offset: RESET + 0.001, transform: 'scale(0)' }, { offset: 1, transform: 'scale(0)' }]);
+  const fadeIn = (el, t, span) => run(el, [
+    { offset: 0, opacity: 0 }, { offset: t, opacity: 0 }, { offset: t + span, opacity: 1 },
+    { offset: RESET, opacity: 1 }, { offset: RESET + 0.001, opacity: 0 }, { offset: 1, opacity: 0 }]);
+
+  // вся картина гаснет в конце и остаётся невидимой, пока её части возвращаются в начало
+  run(wrap.querySelector('.site-live__scene'), [
+    { offset: 0, opacity: 1 }, { offset: OUT[0], opacity: 1 }, { offset: OUT[1], opacity: 0 },
+    { offset: 0.99, opacity: 0 }, { offset: 1, opacity: 1 }]);
+  // 1) обращение: клиент и Sherikkon появляются, между ними прорисовывается связь
+  pop(wrap.querySelector('.site-live__client'), 0.03, 1.6);
+  wrap.querySelectorAll('.site-live__hub .site-live__node').forEach(c => pop(c, 0.06, 1.4));
+  fadeIn(wrap.querySelector('.site-live__glow'), 0.06, 0.06);
+  wrap.querySelector('.site-live__beat').animate(
+    [{ transform: 'scale(1)', opacity: 0.7 }, { transform: 'scale(2.6)', opacity: 0 }],
+    { duration: 2400, iterations: Infinity, easing: 'cubic-bezier(.16,1,.3,1)' });
+  const talk = wrap.querySelector('.site-live__talk');
+  const TL = Math.ceil(Math.hypot(H[0] - A[0], H[1] - A[1])) + 2;
+  talk.style.strokeDasharray = TL + ' ' + TL;
+  run(talk, [
+    { offset: 0, strokeDashoffset: TL, opacity: 1 }, { offset: 0.09, strokeDashoffset: TL, opacity: 1, easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: 0.14, strokeDashoffset: 0, opacity: 1 }, { offset: CLIMB[0], strokeDashoffset: 0, opacity: 1 },
+    { offset: CLIMB[0] + 0.08, strokeDashoffset: 0, opacity: 0 }, { offset: RESET, strokeDashoffset: 0, opacity: 0 },
+    { offset: RESET + 0.001, strokeDashoffset: TL, opacity: 0 }, { offset: 1, strokeDashoffset: TL, opacity: 1 }]);
+  //    разговор: огоньки туда (светлый) и обратно (оранжевый); кто получил — тот вспыхивает
+  wrap.querySelectorAll('.site-live__pulses circle').forEach((c, i) => {
+    const from = i % 2 ? H : A, to = i % 2 ? A : H, s = TALK[i];
+    const a = 'translate(' + from[0] + 'px,' + from[1] + 'px)', b = 'translate(' + to[0] + 'px,' + to[1] + 'px)';
+    run(c, [
+      { offset: 0, transform: a, opacity: 0 }, { offset: s, transform: a, opacity: 0, easing: 'cubic-bezier(.45,0,.55,1)' },
+      { offset: s + 0.008, opacity: 1 }, { offset: s + TRIP - 0.008, opacity: 1 },
+      { offset: s + TRIP, transform: b, opacity: 0 }, { offset: 1, transform: b, opacity: 0 }]);
+  });
+  const blink = (el, times) => run(el, [{ offset: 0, transform: 'scale(1)' }].concat(...times.map(t => [
+    { offset: t, transform: 'scale(1)' }, { offset: t + 0.008, transform: 'scale(1.35)' }, { offset: t + 0.025, transform: 'scale(1)' }]),
+    [{ offset: 1, transform: 'scale(1)' }]), { composite: 'add' });
+  blink(wrap.querySelector('.site-live__client'), [TALK[1] + TRIP, TALK[3] + TRIP]);
+  wrap.querySelectorAll('.site-live__hub .site-live__node').forEach(c => blink(c, [TALK[0] + TRIP, TALK[2] + TRIP]));
+  // 2) новый уровень: ступени прорисовываются, оранжевая точка взбирается по ним
+  wrap.querySelectorAll('.site-live__stair').forEach(p => {
+    const L = Math.ceil(LEN) + 2;
+    p.style.strokeDasharray = L + ' ' + L;
+    run(p, [
+      { offset: 0, strokeDashoffset: L }, { offset: CLIMB[0], strokeDashoffset: L },
+      { offset: CLIMB[1], strokeDashoffset: 0 }, { offset: RESET, strokeDashoffset: 0 },
+      { offset: RESET + 0.001, strokeDashoffset: L }, { offset: 1, strokeDashoffset: L }]);
+  });
+  const tr = p => 'translate(' + (p[0] - H[0]) + 'px,' + (p[1] - H[1]) + 'px)';
+  run(wrap.querySelector('.site-live__climber'), [
+    { offset: 0, transform: tr(A) + ' scale(0)' }, { offset: CLIMB[0] - 0.03, transform: tr(A) + ' scale(0)' },
+    { offset: CLIMB[0] - 0.015, transform: tr(A) + ' scale(1.5)' }]
+    .concat(STAIR.map((p, i) => ({ offset: atLen(i), transform: tr(p) + ' scale(1)' })))
+    .concat([{ offset: RESET, transform: 'translate(0px,0px) scale(1)' }, { offset: RESET + 0.001, transform: tr(A) + ' scale(0)' },
+      { offset: 1, transform: tr(A) + ' scale(0)' }]));
+  wrap.querySelectorAll('.site-live__dots circle').forEach((c, j) => pop(c, atLen(LEVELS[j]), 1.6));
+  wrap.querySelectorAll('.site-live__levels path').forEach((p, j) => fadeIn(p, atLen(LEVELS[j]), 0.05));
+  //    заливка под ступенями открывается ровно вслед за точкой
+  const sx = x => 'scaleX(' + (x / H[0]).toFixed(4) + ')';
+  run(wrap.querySelector('.site-live__sweep'), [{ offset: 0, transform: sx(A[0]) }]
+    .concat(STAIR.map((p, i) => ({ offset: atLen(i), transform: sx(p[0]) })))
+    .concat([{ offset: RESET, transform: sx(H[0]) }, { offset: RESET + 0.001, transform: sx(A[0]) }, { offset: 1, transform: sx(A[0]) }]));
+  //    точка пришла к Sherikkon — ответная волна
+  run(wrap.querySelector('.site-live__answer'), [
+    { offset: 0, transform: 'scale(1)', opacity: 0 }, { offset: CLIMB[1] - 0.001, transform: 'scale(1)', opacity: 0 },
+    { offset: CLIMB[1], transform: 'scale(1)', opacity: 0.9, easing: 'cubic-bezier(.16,1,.3,1)' },
+    { offset: CLIMB[1] + 0.08, transform: 'scale(5)', opacity: 0 }, { offset: 1, transform: 'scale(5)', opacity: 0 }]);
+})();
+
+/* ================= живой фон «Проекты»: «Партнёры → Sherikkon → сферы, семь проектов» =================
+   По самим проектам на странице, без подписей — только точки и линии в языке графика главной
+   (сетка, синие кольца, столбики, оранжевая точка Sherikkon с пульсирующим кольцом).
+   Слева — три партнёра из подписей проектов (ПРООН, ЕС, ЕБРР), в центре — Sherikkon, справа — пять сфер:
+   школы, компании, ОВиК-предприниматели, бизнес-ассоциации, туризм.
+   Семь проектов идут по очереди, в том же порядке, что карточки на странице:
+     1 «Поколение Альфа» → школы; 2 «Ценности на рабочем месте» → компании; 3 ОВиК для женщин-предпринимательниц;
+     4 ОВиК в рамках проекта ПРООН; 5 бизнес-ассоциации, проект ЕС; 6 туризм, проект ЕБРР; 7 учителя и сотрудники школ.
+   Где партнёр назван — огонёк идёт от него в Sherikkon; Sherikkon вспыхивает и отправляет оранжевый огонёк по дуге в сферу;
+   сфера отвечает волной, у неё растут столбики (у школ и ОВиК — по два проекта, растут в два шага),
+   а вокруг Sherikkon зажигается одно из семи делений — проект реализован.
+   Когда горят все семь — картина гаснет и начинается сначала (сброс идёт, пока она невидима).
+   Сетка заполняет всё окно (слой slice); картина увеличена и стоит по центру на весь экран (слой meet), под текстом и карточками.
+   «Уменьшить движение» в системе — картина сразу стоит в финале: всё горит, столбики выросли, семь делений. */
+(function liveProjects(){
+  if (document.body.dataset.page !== 'projects') return;
+  const P = 22000;                                   // длина цикла, мс
+  const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
+  const RESET = OUT[1] + 0.01;
+  const HUB = [1090, 286];
+  const PART = [[850, 186], [850, 286], [850, 386]];                               // ПРООН, ЕС, ЕБРР
+  const SPH = [[1318, 126], [1318, 206], [1318, 286], [1318, 366], [1318, 446]];    // школы, компании, ОВиК, ассоциации, туризм
+  // проекты по порядку карточек: [сфера, партнёр (−1 — не назван)]
+  const PROJ = [[0, -1], [1, -1], [2, -1], [2, 0], [3, 1], [4, 2], [0, -1]];
+  const T = PROJ.map((_, k) => 0.13 + k * 0.095);    // когда начинается каждый проект
+  const TRIP_P = 0.035, TRIP_S = 0.04;
+  const hubAt = k => PROJ[k][1] < 0 ? T[k] : T[k] + TRIP_P;
+  const go = k => hubAt(k) + 0.01;
+  const arrive = k => go(k) + TRIP_S;
+  const BARS = [18, 30, 42];
+  const RING = 30;
+  const C = [1110, 282], K = 1.8;                     // центр картины и увеличение до размера окна                                   // радиус кольца из семи делений
+  const curve = (a, b) => [a, [a[0] + 125, a[1]], [b[0] - 125, b[1]], b];
+  const cd = c => 'M' + c[0].join(' ') + 'C' + c[1].join(' ') + ' ' + c[2].join(' ') + ' ' + c[3].join(' ');
+  const bez = (c, t) => [0, 1].map(j => Math.pow(1 - t, 3) * c[0][j] + 3 * Math.pow(1 - t, 2) * t * c[1][j] + 3 * (1 - t) * t * t * c[2][j] + t * t * t * c[3][j]);
+  const ease = u => u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+  const PC = PART.map(p => curve(p, HUB)), SC = SPH.map(s => curve(HUB, s));
+  const arc = k => {                                 // k-е деление кольца, начиная сверху, по часовой
+    const a0 = (-90 + k * 360 / 7 + 5) * Math.PI / 180, a1 = (-90 + (k + 1) * 360 / 7 - 5) * Math.PI / 180;
+    const p = a => (HUB[0] + RING * Math.cos(a)).toFixed(1) + ' ' + (HUB[1] + RING * Math.sin(a)).toFixed(1);
+    return 'M' + p(a0) + 'A' + RING + ' ' + RING + ' 0 0 1 ' + p(a1);
+  };
+  let grid = '';
+  for (let x = 60; x < 1440; x += 60) grid += 'M' + x + ' 0V900';
+  for (let y = 60; y < 900; y += 60) grid += 'M0 ' + y + 'H1440';
+  const wrap = document.createElement('div');
+  wrap.className = 'site-live';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML =
+    '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+    '<defs>' +
+      '<radialGradient id="pGlow" cx="0.5" cy="0.5" r="0.65"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".13"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient>' +
+    '</defs>' +
+    '<rect width="1440" height="900" fill="url(#pGlow)"/>' +
+    '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
+    '</svg><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+    '<defs>' +
+      '<radialGradient id="pHub"><stop offset="0" stop-color="#F6882B" stop-opacity=".24"/><stop offset="1" stop-color="#F6882B" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="pBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".65"/><stop offset="1" stop-color="#5AA9E6" stop-opacity=".1"/></linearGradient>' +
+    '</defs>' +
+    // вся картина увеличена и стоит по центру окна — фоном на весь экран, под текстом и карточками
+    '<g class="site-live__scene"><g transform="translate(720 450) scale(' + K + ') translate(' + (-C[0]) + ' ' + (-C[1]) + ')">' +
+      '<circle class="site-live__glow" cx="' + HUB[0] + '" cy="' + HUB[1] + '" r="230" fill="url(#pHub)"/>' +
+      // все возможные пути — тонкие; пройденные проектами — горят
+      '<g class="site-live__links" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5" stroke-linecap="round">' +
+        PC.concat(SC).map(c => '<path d="' + cd(c) + '"/>').join('') + '</g>' +
+      '<g class="site-live__lit" fill="none" stroke-linecap="round">' +
+        PC.map(c => '<g><path d="' + cd(c) + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="8"/><path d="' + cd(c) + '" stroke="#5AA9E6" stroke-opacity=".7" stroke-width="2"/></g>').join('') +
+        SC.map(c => '<g><path d="' + cd(c) + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="8"/><path d="' + cd(c) + '" stroke="#5AA9E6" stroke-opacity=".75" stroke-width="2.4"/></g>').join('') +
+      '</g>' +
+      // столбики роста у сфер
+      '<g class="site-live__biz" fill="url(#pBar)">' +
+        SPH.map(s => '<g>' + BARS.map((h, j) => '<rect x="' + (s[0] + 22 + j * 16) + '" y="' + (s[1] + 14 - h) + '" width="12" height="' + h + '" rx="3"/>').join('') + '</g>').join('') +
+      '</g>' +
+      // волна у сферы, когда в неё пришёл проект
+      '<g class="site-live__waves" fill="none" stroke="#5AA9E6" stroke-width="2">' +
+        PROJ.map(p => '<circle class="site-live__ring" cx="' + SPH[p[0]][0] + '" cy="' + SPH[p[0]][1] + '" r="9" opacity="0"/>').join('') +
+      '</g>' +
+      // партнёры: кольцо с точкой и тонким ореолом; сферы: кольцо
+      '<g class="site-live__partners">' +
+        PART.map(p => '<g class="site-live__node">' +
+          '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="21" fill="none" stroke="#5AA9E6" stroke-opacity=".25" stroke-width="1.5"/>' +
+          '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="12" fill="#1A2330" stroke="#5AA9E6" stroke-width="3"/>' +
+          '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#5AA9E6"/></g>').join('') +
+      '</g>' +
+      // сфера: тусклое кольцо, пока проект не пришёл; потом кольцо загорается, внутри ядро, вокруг ореол — сфера активна
+      '<g class="site-live__spheres">' +
+        SPH.map(s => '<g>' +
+          '<circle class="site-live__aura" cx="' + s[0] + '" cy="' + s[1] + '" r="21" fill="none" stroke="#5AA9E6" stroke-opacity=".3" stroke-width="1.5"/>' +
+          '<circle class="site-live__node" cx="' + s[0] + '" cy="' + s[1] + '" r="10" fill="#1A2330" stroke="#5AA9E6" stroke-width="3"/>' +
+          '<circle class="site-live__core" cx="' + s[0] + '" cy="' + s[1] + '" r="4.5" fill="#5AA9E6"/></g>').join('') +
+      '</g>' +
+      // Sherikkon: медленно вращающийся пунктир, кольцо из семи делений, оранжевая точка
+      '<circle class="site-live__orbit" cx="' + HUB[0] + '" cy="' + HUB[1] + '" r="56" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="5 9"/>' +
+      '<g fill="none" stroke-width="4" stroke-linecap="round">' +
+        PROJ.map((_, k) => '<path d="' + arc(k) + '" stroke="#FFFFFF" stroke-opacity=".12"/>').join('') +
+      '</g>' +
+      '<g class="site-live__done" fill="none" stroke="#F6882B" stroke-width="4" stroke-linecap="round">' +
+        PROJ.map((_, k) => '<path d="' + arc(k) + '"/>').join('') +
+      '</g>' +
+      '<g class="site-live__now">' +
+        '<circle class="site-live__ring site-live__beat" cx="' + HUB[0] + '" cy="' + HUB[1] + '" r="12" fill="none" stroke="#F6882B" stroke-width="2"/>' +
+        '<circle class="site-live__node site-live__hub" cx="' + HUB[0] + '" cy="' + HUB[1] + '" r="12" fill="#F6882B"/>' +
+      '</g>' +
+      '<g class="site-live__pulses">' +
+        PROJ.map(() => '<circle r="5" fill="#F6882B" opacity="0"/>').join('') +
+        PART.map(() => '<circle r="5" fill="#EEF1F5" opacity="0"/>').join('') +
+      '</g>' +
+    '</g></g>' +
+    '</svg>';
+  document.body.prepend(wrap);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wrap.animate) return;   // без движения: финал
+
+  const run = (el, frames, opt) => el.animate(frames, Object.assign({ duration: P, iterations: Infinity }, opt));
+  const hold = (t, from, to, prop, span, ez) => [
+    { offset: 0, [prop]: from }, { offset: t, [prop]: from, easing: ez || 'linear' }, { offset: t + span, [prop]: to },
+    { offset: RESET, [prop]: to }, { offset: RESET + 0.001, [prop]: from }, { offset: 1, [prop]: from }];
+  const pop = (el, t, big) => run(el, [
+    { offset: 0, transform: 'scale(0)' }, { offset: t, transform: 'scale(0)' },
+    { offset: t + 0.012, transform: 'scale(' + big + ')' }, { offset: t + 0.03, transform: 'scale(1)' },
+    { offset: RESET, transform: 'scale(1)' }, { offset: RESET + 0.001, transform: 'scale(0)' }, { offset: 1, transform: 'scale(0)' }]);
+  const blink = (el, times) => run(el, [{ offset: 0, transform: 'scale(1)' }].concat(...times.map(t => [
+    { offset: t, transform: 'scale(1)' }, { offset: t + 0.008, transform: 'scale(1.4)' }, { offset: t + 0.025, transform: 'scale(1)' }]),
+    [{ offset: 1, transform: 'scale(1)' }]), { composite: 'add' });
+  // огонёк бежит по дуге: точки кривой, плавный разгон и торможение
+  const travel = (el, c, s, trip) => {
+    const N = 14, tr = p => 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)';
+    const fr = [{ offset: 0, transform: tr(c[0]), opacity: 0 }, { offset: s, transform: tr(c[0]), opacity: 0 }];
+    for (let i = 1; i < N; i++) fr.push({ offset: s + trip * ease(i / N), transform: tr(bez(c, i / N)), opacity: 1 });
+    fr.push({ offset: s + trip, transform: tr(c[3]), opacity: 0 }, { offset: 1, transform: tr(c[3]), opacity: 0 });
+    run(el, fr);
+  };
+
+  // вся картина гаснет в конце и остаётся невидимой, пока её части возвращаются в начало
+  run(wrap.querySelector('.site-live__scene'), [
+    { offset: 0, opacity: 1 }, { offset: OUT[0], opacity: 1 }, { offset: OUT[1], opacity: 0 },
+    { offset: 0.99, opacity: 0 }, { offset: 1, opacity: 1 }]);
+  // 1) появляются Sherikkon, партнёры, сферы и тонкие пути
+  pop(wrap.querySelector('.site-live__now'), 0.02, 1.4);
+  run(wrap.querySelector('.site-live__glow'), hold(0.02, 0, 1, 'opacity', 0.06));
+  wrap.querySelector('.site-live__beat').animate(
+    [{ transform: 'scale(1)', opacity: 0.7 }, { transform: 'scale(3)', opacity: 0 }],
+    { duration: 2400, iterations: Infinity, easing: 'cubic-bezier(.16,1,.3,1)' });
+  wrap.querySelector('.site-live__orbit').animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 90000, iterations: Infinity });
+  wrap.querySelectorAll('.site-live__partners .site-live__node').forEach((g, i) => pop(g, 0.04 + i * 0.012, 1.4));
+  const spheres = wrap.querySelectorAll('.site-live__spheres .site-live__node');
+  spheres.forEach((c, i) => pop(c, 0.06 + i * 0.01, 1.5));
+  wrap.querySelectorAll('.site-live__links path').forEach((p, i) => run(p, hold(0.07 + (i % 5) * 0.006, 0, 1, 'opacity', 0.04)));
+  // 2) семь проектов по очереди
+  const lit = wrap.querySelectorAll('.site-live__lit > g');
+  const pulses = wrap.querySelectorAll('.site-live__pulses circle');
+  const waves = wrap.querySelectorAll('.site-live__waves circle');
+  const done = wrap.querySelectorAll('.site-live__done path');
+  const litAt = {}, hubTimes = [], sphTimes = SPH.map(() => []), barSteps = SPH.map(() => []);
+  PROJ.forEach(([s, v], k) => {
+    if (v >= 0) {
+      travel(pulses[PROJ.length + v], PC[v], T[k], TRIP_P);
+      litAt['p' + v] = litAt['p' + v] === undefined ? T[k] + TRIP_P - 0.01 : litAt['p' + v];
+    }
+    hubTimes.push(hubAt(k));
+    travel(pulses[k], SC[s], go(k), TRIP_S);
+    litAt['s' + s] = litAt['s' + s] === undefined ? arrive(k) - 0.01 : litAt['s' + s];
+    sphTimes[s].push(arrive(k));
+    barSteps[s].push(arrive(k));
+    run(waves[k], [
+      { offset: 0, transform: 'scale(1)', opacity: 0 }, { offset: arrive(k) - 0.001, transform: 'scale(1)', opacity: 0 },
+      { offset: arrive(k), transform: 'scale(1)', opacity: 0.9, easing: 'cubic-bezier(.16,1,.3,1)' },
+      { offset: arrive(k) + 0.06, transform: 'scale(3.2)', opacity: 0 }, { offset: 1, transform: 'scale(3.2)', opacity: 0 }]);
+    run(done[k], hold(arrive(k), 0, 1, 'opacity', 0.02));
+  });
+  PART.forEach((_, v) => run(lit[v], hold(litAt['p' + v], 0, 1, 'opacity', 0.025)));
+  SPH.forEach((_, s) => run(lit[3 + s], hold(litAt['s' + s], 0, 1, 'opacity', 0.025)));
+  blink(wrap.querySelector('.site-live__hub'), hubTimes);
+  spheres.forEach((c, s) => blink(c, sphTimes[s]));
+  //    первый проект в сфере её активирует: кольцо разгорается, появляются ядро и ореол
+  spheres.forEach((c, s) => run(c, hold(sphTimes[s][0], 0.35, 1, 'opacity', 0.015)));
+  wrap.querySelectorAll('.site-live__core').forEach((c, s) => pop(c, sphTimes[s][0], 1.8));
+  wrap.querySelectorAll('.site-live__aura').forEach((c, s) => pop(c, sphTimes[s][0] + 0.008, 1.4));
+  //    столбики: один проект — сразу в полный рост; два проекта — в два шага
+  wrap.querySelectorAll('.site-live__biz > g').forEach((g, s) => g.querySelectorAll('rect').forEach((r, j) => {
+    const steps = barSteps[s], lv = steps.length > 1 ? [0.55, 1] : [1];
+    const fr = [{ offset: 0, transform: 'scaleY(0)' }];
+    let prev = 0;
+    steps.forEach((t, n) => {
+      const a = t + j * 0.012;
+      fr.push({ offset: a, transform: 'scaleY(' + prev + ')', easing: 'cubic-bezier(.16,1,.3,1)' }, { offset: a + 0.06, transform: 'scaleY(' + lv[n] + ')' });
+      prev = lv[n];
+    });
+    fr.push({ offset: RESET, transform: 'scaleY(1)' }, { offset: RESET + 0.001, transform: 'scaleY(0)' }, { offset: 1, transform: 'scaleY(0)' });
+    run(r, fr);
+  }));
 })();
 
 /* ================= жидкое стекло меню =================

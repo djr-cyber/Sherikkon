@@ -397,16 +397,19 @@ body.sk::before { content: ""; position: fixed; inset: 0; z-index: -1; backgroun
 }
 
 /* ---------- Тёмный живой фон на всех страницах: главная (5 декабря 2026), «О нас» (6 декабря), остальные (8 декабря 2026) ----------
-   Графитово-синяя основа (#1A2330, не чёрная) и живая иллюстрация (рисует site.js: на «О нас» liveTeam, на остальных — график главной liveGrowth):
+   Графитово-синяя основа (#1A2330, не чёрная) и живая иллюстрация (рисует site.js: на «О нас» liveTeam, на «Услугах» liveAudit, на остальных — график главной liveGrowth):
    закреплён за всей страницей, контент едет поверх. Карточки — тёмное дымчатое стекло, тексты светлые.
    Цвета переопределены токенами внутри контента и подвала; меню тёмное (ниже). */
 body.sk[data-page] { --site-bg: #1A2330; }
 body.sk[data-page]::before { content: none; }
-.site-live { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.site-live { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  filter: blur(4.5px);   /* блюр живого фона (просьба клиента 8 декабря 2026): фон мягче, текст поверх читается легче */
+  will-change: transform; contain: strict; }   /* фон — отдельный слой: прокрутка и меню не перерисовывают размытие */
 .site-live svg { display: block; width: 100%; height: 100%; }
 .site-live svg + svg { position: absolute; inset: 0; }   /* второй слой картины — поверх сетки, в тех же границах окна */
-.site-live__bars rect, .site-live__biz rect { transform-box: fill-box; transform-origin: 50% 100%; }
-.site-live__dots circle, .site-live__node, .site-live__now, .site-live__ring, .site-live__mark, .site-live__piece { transform-box: fill-box; transform-origin: 50% 50%; }
+.site-live__bars rect, .site-live__biz rect, .site-live__col { transform-box: fill-box; transform-origin: 50% 100%; }
+.site-live__flag { transform-box: fill-box; transform-origin: 50% 50%; }
+.site-live__dots circle, .site-live__node, .site-live__now, .site-live__ring, .site-live__mark, .site-live__piece, .site-live__climber, .site-live__orbit, .site-live__aura, .site-live__core { transform-box: fill-box; transform-origin: 50% 50%; }
 [data-page] main, [data-page] .site-foot {
   color-scheme: dark;
   --text: #EEF1F5;                          /* основной текст: 14:1 к фону */
@@ -458,9 +461,12 @@ body.sk .side__flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
    «О нас»: «3 причины»; «Услуги»: описания разделов и «Результаты» (8 декабря 2026) */
 [data-page="about"] .about-timeline,
 [data-page="services"] .svc-block .sk-grid > :first-child,
-[data-page="services"] [aria-labelledby="svr-h"] .sk-container { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--site-glass-tint);
+[data-page="services"] [aria-labelledby="svr-h"] .sk-container,
+[data-page="projects"] [aria-labelledby="pr-h"] .sk-head { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--site-glass-tint);
   -webkit-backdrop-filter: blur(var(--site-tile-frost)); backdrop-filter: blur(var(--site-tile-frost));
   box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-sm); }
+/* «Проекты»: живой фон на весь экран, поэтому заголовок с абзацем — на стекле по ширине текста */
+[data-page="projects"] [aria-labelledby="pr-h"] .sk-head { width: fit-content; max-width: 100%; }
 
 /* ================= межбуквенный интервал (6 декабря 2026) =================
    Alegreya Sans от природы плотный: буквы стоят тесно, особенно на тёмном фоне и в крупных заголовках,
