@@ -19,7 +19,6 @@
   --site-glass-plain: rgba(255, 255, 255, 0.86);     /* где браузер не умеет преломлять (Safari, Firefox): светлое стекло без искажения */
   --site-glass-rim: rgba(255, 255, 255, 0.95);       /* блик по верхней кромке */
   --site-glass-edge: rgba(10, 22, 34, 0.2);          /* тонкая тёмная кромка стекла (клиент просил заметнее, 5 декабря 2026) */
-  --site-tile-frost: 5px;                            /* матовость стеклянных карточек (размытие) */
   --site-btn-rim: rgba(255, 255, 255, 0.28);         /* блик сверху на синей кнопке «Оставить заявку» */
   --site-btn-drop: rgba(10, 22, 34, 0.06);           /* мягкая тень под синей кнопкой */
 }
@@ -65,9 +64,11 @@ body.sk { margin: 0; }
   grid-template-columns: minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr) auto minmax(var(--site-block-gap), 1fr);
   padding: 0; border-radius: var(--radius-xl); background: var(--site-glass-plain);
   box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-md); }
-/* жидкое стекло (Chrome, Edge): site.js рисует карту преломления под размер острова и включает класс lg.
-   Это не размытие: то, что под островом, изгибается к краям, как в линзе, с лёгким расхождением цветов по кромке. */
-html.lg .side { background: var(--site-glass-tint); }   /* сам фильтр site.js ставит блоку инлайн-стилем: у каждого блока своя карта под его размер */
+/* матовое стекло меню. Раньше было «жидкое» (SVG-фильтр с преломлением к краям), но под ним всё время движется живой фон,
+   и фильтр пересчитывался каждый кадр — половина всей работы браузера; 9 декабря 2026 заменено обычным размытием ради ровных 60 кадров/с. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .side { background: var(--site-glass-tint); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+}
 /* пункты меню (решения клиента 5 декабря 2026): в покое — просто чёрный текст, без фона и подсветки;
    при наведении появляется контур кнопки; выбранная вкладка и выбранный язык — на сером фоне, темнее, чем у кнопки
    дизайн-системы, чтобы отличаться от наведения. Никакого свечения и оранжевого. */
@@ -198,8 +199,8 @@ html.lg .side { background: var(--site-glass-tint); }   /* сам фильтр s
 .contact-cards h2 { font: 600 17px/22px var(--font-sans); margin-bottom: var(--space-3); }
 .contact-cards p { color: var(--text-secondary); }
 .contact-cards p + p { margin-top: var(--space-3); }
-.contact-cards a:not(.sk-link) { color: var(--text); font-weight: 600; text-decoration: none; }
-.contact-cards a:not(.sk-link):hover { color: var(--action); }
+.contact-cards a:not(.sk-link):not(.sk-btn) { color: var(--text); font-weight: 600; text-decoration: none; }
+.contact-cards a:not(.sk-link):not(.sk-btn):hover { color: var(--action); }
 .contact-cards .sk-link { display: inline-block; margin-top: var(--space-4); }
 
 /* ---------- Подвал ---------- */
@@ -323,7 +324,7 @@ figure.site-project { margin: 0; }
    Светлое матовое стекло, блик по верхней кромке, тонкая тёмная обводка и мягкая тень.
    Матовость — обычное CSS-размытие: его считает видеокарта, прокрутка остаётся плавной. Растяжение к краям
    (SVG-фильтр, который считается процессором) оставлено только у меню — на 9 карточках оно роняло прокрутку до 17–21 кадра/с. */
-.sk .sk-tile { background: var(--site-glass-tint); -webkit-backdrop-filter: blur(var(--site-tile-frost)); backdrop-filter: blur(var(--site-tile-frost));
+.sk .sk-tile { background: var(--site-glass-tint);   /* своего размытия нет: фон под карточками уже размыт (.site-live), а размытие на каждой карточке поверх живого фона пересчитывалось каждый кадр */
   box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-sm); }
 .sk .sk-tile--interactive:hover { box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-md); }
 /* поля внутри стеклянных карточек — серые, чтобы их было видно */
@@ -424,7 +425,7 @@ body.sk[data-page]::before { content: none; }
   --action: var(--blue-300);                /* ссылки, контурные кнопки, иконки — светлый синий бренда */
   --action-hover: #7DBCEB;
   --action-subtle: rgba(90, 169, 230, 0.14);
-  --site-glass-tint: rgba(30, 41, 56, 0.55);  /* тёмное дымчатое стекло карточек */
+  --site-glass-tint: rgba(30, 41, 56, 0.62);  /* тёмное дымчатое стекло карточек; плотнее, чем 0.55, с тех пор как у карточек нет своего размытия (9 декабря 2026) */
   --site-glass-rim: rgba(255, 255, 255, 0.07);
   --site-glass-edge: rgba(255, 255, 255, 0.1);
   --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
@@ -458,15 +459,9 @@ body.sk .side__flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
 [data-page] main .sk-btn--secondary { background: rgba(26, 35, 48, 0.82); }
 [data-page] main .sk-btn--secondary:hover { background: #22324A; }
 /* тексты, что стояли прямо на фоне, — на том же дымчатом стекле, что карточки: иначе линии графика шли под строками.
-   «О нас»: «3 причины»; «Услуги»: описания разделов и «Результаты» (8 декабря 2026) */
-[data-page="about"] .about-timeline,
-[data-page="services"] .svc-block .sk-grid > :first-child,
-[data-page="services"] [aria-labelledby="svr-h"] .sk-container,
-[data-page="projects"] [aria-labelledby="pr-h"] .sk-head { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--site-glass-tint);
-  -webkit-backdrop-filter: blur(var(--site-tile-frost)); backdrop-filter: blur(var(--site-tile-frost));
+   «О нас»: «3 причины» (8 декабря 2026). «Результаты» на «Услугах» и заголовок «Проектов» 9 декабря по просьбе клиента — снова без стекла */
+[data-page="about"] .about-timeline { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--site-glass-tint);   /* без своего размытия, как карточки */
   box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), var(--shadow-sm); }
-/* «Проекты»: живой фон на весь экран, поэтому заголовок с абзацем — на стекле по ширине текста */
-[data-page="projects"] [aria-labelledby="pr-h"] .sk-head { width: fit-content; max-width: 100%; }
 
 /* ================= межбуквенный интервал (6 декабря 2026) =================
    Alegreya Sans от природы плотный: буквы стоят тесно, особенно на тёмном фоне и в крупных заголовках,
@@ -477,3 +472,219 @@ body.sk .side__flag { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
 .t-heading, .t-subheading, .t-intro, .sk-step__title, .site-title, .home-call__phone { letter-spacing: 0.01em; }
 .t-display-xl, .t-display-l, .t-display-m, .t-stat, .sk-stat__value { letter-spacing: 0.005em; }
 .side__logo-text b { letter-spacing: 0; }   /* надпись логотипа — как на sherikkon.uz, её не трогаем */
+
+/* линии между блоками (просьба клиента 9 декабря 2026): цвет окантовки карточек, на всю ширину окна,
+   к обоим краям плавно тают. Стоят между соседними разделами и над подвалом (вместо его сплошной линии). */
+[data-page] main > .sk-section + .sk-section, [data-page] .site-foot { position: relative; }
+[data-page] main > .sk-section + .sk-section::before, [data-page] .site-foot::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--site-glass-edge) 30%, var(--site-glass-edge) 70%, transparent); }
+[data-page] .site-foot { border-top: 0; }
+/* где у шапки страницы нет нижнего отступа («Услуги», «Проекты», «О нас»), линия иначе липнет к тексту или к краю стекла —
+   ставим её посередине просвета до следующего блока (просвет = верхний отступ раздела) */
+@media (min-width: 735px) {
+  [data-page] main > .sk-section:first-child:not(:last-child):not(.home-hero) + .sk-section::before { top: calc(var(--space-10) / 2); }
+}
+
+/* ===================== перестановки 9 декабря 2026 (просьбы клиента по скриншотам) ===================== */
+/* общая «мини-граница» внутри объединённых блоков — та же тающая линия, что между разделами, только короче */
+:root { --site-rule-c: rgba(255, 255, 255, 0.16);   /* внутри стеклянной карточки линия цвета окантовки читается слабее, чем на фоне, — поэтому чуть ярче */
+  --site-rule-h: linear-gradient(90deg, transparent, var(--site-rule-c) 15%, var(--site-rule-c) 85%, transparent);
+  --site-rule-v: linear-gradient(180deg, transparent, var(--site-rule-c) 15%, var(--site-rule-c) 85%, transparent); }
+
+/* главная, первый экран: текст по левому краю, а не по центру */
+.home-hero__text { margin: 0; text-align: left; }
+.sk .home-hero .t-intro { margin: var(--space-6) 0 0; }
+.home-hero .site-actions { justify-content: flex-start; }
+
+/* «Наше решение» + «Результаты, которые вы получите» — одна карточка, посередине мини-граница */
+.home-results__card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-9); }
+.home-results__col + .home-results__col { position: relative; }
+.home-results__col + .home-results__col::before { content: ""; position: absolute; left: calc(var(--space-9) / -2); top: 0; bottom: 0; width: 1px; background: var(--site-rule-v); }
+
+/* «Партнёрство для вашего успеха»: четыре услуги в одной карточке, расположение то же (2 × 2), между ними мини-границы */
+.home-services__tiles.sk-tile { padding: var(--space-3); gap: 0; }
+.home-services__tiles li { position: relative; }
+.home-services__item { display: block; height: 100%; padding: var(--space-6); border-radius: var(--radius-lg); color: inherit; text-decoration: none; transition: background-color 0.2s var(--ease-out); }
+.home-services__item:hover { background: rgba(255, 255, 255, 0.04); }
+.home-services__item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.home-services__tiles li:nth-child(odd)::after { content: ""; position: absolute; right: 0; top: var(--space-5); bottom: var(--space-5); width: 1px; background: var(--site-rule-v); pointer-events: none; }
+.home-services__tiles li:nth-child(-n+2)::before { content: ""; position: absolute; left: var(--space-5); right: var(--space-5); bottom: 0; height: 1px; background: var(--site-rule-h); pointer-events: none; }
+
+/* «Ваш уникальный путь к успеху»: текст над формой, всё по центру */
+.home-final__wrap { display: grid; justify-items: center; gap: var(--space-8); }
+.home-final__text { text-align: center; max-width: var(--site-text); }
+.home-final__text .site-lede { margin-left: auto; margin-right: auto; }
+.home-final .site-form { width: min(640px, 100%); }
+
+/* «О нас», команда: кнопка без стрелки, текст по центру; биография — во всплывающем окне */
+.person-card__more { justify-content: center; }
+.bio-layer { position: fixed; inset: 0; z-index: var(--z-toast); display: grid; place-items: center; padding: var(--space-5); }
+.bio-layer[hidden] { display: none; }
+.bio-scrim { position: absolute; inset: 0; background: rgba(5, 9, 15, 0.62); opacity: 0; transition: opacity 0.4s var(--ease-out); }
+.bio { position: relative; width: min(720px, 100%); max-height: min(86vh, 860px); overflow: auto; overscroll-behavior: contain;
+  padding: clamp(24px, 3vw, 40px); border-radius: var(--radius-xl); background: rgba(26, 35, 48, 0.97);
+  box-shadow: inset 0 1px 0 var(--site-glass-rim), inset 0 0 0 1px var(--site-glass-edge), 0 24px 60px rgba(0, 0, 0, 0.5);
+  opacity: 0; transform: translate(var(--ox, 0px), var(--oy, 0px)) scale(0.55);
+  transition: opacity 0.35s var(--ease-out), transform 0.6s cubic-bezier(0.2, 1.15, 0.4, 1); }
+.bio-layer.open .bio { opacity: 1; transform: none; }
+.bio-layer.open .bio-scrim { opacity: 1; }
+.bio-top { display: flex; gap: var(--space-5); align-items: center; margin-bottom: var(--space-5); padding-right: 48px; }
+.bio-top img { width: 88px; height: 88px; flex: none; border-radius: var(--radius-lg); object-fit: cover; object-position: 50% 22%; background: var(--bg-muted); }
+.sk .bio-top p { margin-top: var(--space-1); color: var(--text-accent); }
+.bio .person-card__bio { padding: 0; background: none; }
+.bio-x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); transition: transform 0.3s var(--ease-out), background-color 0.2s; }
+.bio-x:hover { transform: rotate(90deg); background: rgba(255, 255, 255, 0.14); }
+.bio-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bio-x span::before, .bio-x span::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; border-radius: 2px; background: var(--text); transform: translate(-50%, -50%) rotate(45deg); }
+.bio-x span::after { transform: translate(-50%, -50%) rotate(-45deg); }
+html.bio-on body { overflow: hidden; }
+
+/* «Наша направленность»: заголовок и три пункта — одним кластером в одной широкой карточке, между пунктами мини-границы */
+.about-dirs__panel { display: block; padding: var(--space-9) var(--space-8); }
+.about-dirs__head { margin-bottom: var(--space-8); }
+.about-dirs__items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-9); }
+.about-dirs__item + .about-dirs__item { position: relative; }
+.about-dirs__item + .about-dirs__item::before { content: ""; position: absolute; left: calc(var(--space-9) / -2); top: 0; bottom: 0; width: 1px; background: var(--site-rule-v); }
+
+/* «3 причины»: заголовок сверху по центру, под ним карточка */
+.about-reasons .sk-head { margin-bottom: var(--space-8); }
+
+@media (max-width: 1068px) {
+  .about-dirs__items { grid-template-columns: minmax(0, 1fr); }
+  .about-dirs__item + .about-dirs__item::before { left: 0; right: 0; top: calc(var(--space-9) / -2); bottom: auto; width: auto; height: 1px; background: var(--site-rule-h); }
+}
+@media (max-width: 734px) {
+  .home-results__card, .home-services__tiles { grid-template-columns: minmax(0, 1fr); }
+  .home-results__col + .home-results__col::before { left: 0; right: 0; top: calc(var(--space-9) / -2); bottom: auto; width: auto; height: 1px; background: var(--site-rule-h); }
+  .home-services__tiles li:nth-child(odd)::after { display: none; }
+  .home-services__tiles li:not(:last-child)::before { content: ""; position: absolute; left: var(--space-5); right: var(--space-5); bottom: 0; height: 1px; background: var(--site-rule-h); }
+}
+@media (prefers-reduced-motion: reduce) { .bio, .bio-scrim { transition: none; } }
+
+/* ===================== 9 декабря 2026, вторая серия правок ===================== */
+/* главная, первый экран: заголовок крупнее и шире — в две строки на широком экране */
+.home-hero__text { max-width: none; }
+.sk .home-hero .t-display-xl { font-size: clamp(48px, 6.6vw, 104px); line-height: 1.04; }
+.sk .home-hero .t-intro { max-width: 880px; }
+
+/* «Услуги»: описание услуги и список тем — одна карточка, между ними граница */
+.svc-block__card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-9); align-items: center; }
+.svc-block__list { position: relative; align-self: stretch; display: flex; align-items: center; }
+.svc-block__list::before { content: ""; position: absolute; left: calc(var(--space-9) / -2); top: 0; bottom: 0; width: 1px; background: var(--site-rule-v); }
+.svc-block__card .svc-block__box { padding: 0; background: none; box-shadow: none; }
+
+/* заголовки «Услуг» и «Проектов» — по центру, без стекла */
+[data-page="services"] .site-head--page, [data-page="projects"] .site-head--page { text-align: center; margin-left: auto; margin-right: auto; }
+[data-page="services"] .site-head--page .site-lede, [data-page="projects"] .site-head--page .site-lede { margin-left: auto; margin-right: auto; }
+
+@media (max-width: 734px) {
+  .svc-block__card { grid-template-columns: minmax(0, 1fr); }
+  .svc-block__list::before { left: 0; right: 0; top: calc(var(--space-9) / -2); bottom: auto; width: auto; height: 1px; background: var(--site-rule-h); }
+}
+
+/* ================= третья серия правок (9 декабря 2026) =================
+   «Партнёрство для вашего успеха»: четыре ячейки одной высоты, разделены одним крестом — линии везде одинаковой длины
+   (раньше ячейки не растягивались по строке, и горизонтальные линии стояли на разной высоте) */
+.home-services__tiles.sk-tile { align-items: stretch; grid-auto-rows: 1fr; }
+.home-services__tiles li::before, .home-services__tiles li::after { content: none; }
+.home-services__tiles::before, .home-services__tiles::after { content: ""; position: absolute; pointer-events: none; }
+.home-services__tiles::before { left: 50%; top: var(--space-6); bottom: var(--space-6); width: 1px; background: var(--site-rule-v); }
+.home-services__tiles::after { top: 50%; left: var(--space-6); right: var(--space-6); height: 1px; background: var(--site-rule-h); }
+.home-results__card { align-items: stretch; }
+/* номер телефона — в меню и везде: при наведении без контура, просто загорается оранжевым */
+.side__phone, .side__phone svg, a[href^="tel:"] { transition: color 0.2s var(--ease-out); }
+.side__phone:hover { box-shadow: none; }
+.side__phone:hover, .side__phone:hover svg, .sk a[href^="tel:"]:hover { color: var(--accent); }
+@media (max-width: 734px) {
+  .home-services__tiles.sk-tile { grid-auto-rows: auto; }
+  .home-services__tiles::before, .home-services__tiles::after { content: none; }
+  .home-services__tiles li:not(:last-child)::before { content: ""; position: absolute; left: var(--space-5); right: var(--space-5); bottom: 0; height: 1px; background: var(--site-rule-h); }
+}
+
+/* ================= четвёртая серия правок (9 декабря 2026) =================
+   наведение на ссылку-текст — фирменный оранжевый, как у номера телефона */
+.site-project-card:hover .site-title, .site-foot__social a:hover, .contact-cards a:not(.sk-link):not(.sk-btn):hover { color: var(--accent); }
+.site-project-card .site-title { transition: color 0.2s var(--ease-out); }
+/* иконки в плашках — одного цвета: оранжевых деталей больше нет (Видение, Миссия, график на главной) */
+.sk-tile__icon .ic-accent { stroke: currentColor; }
+/* «Узнать больше о …»: только обводка, как контур пунктов меню при наведении; при наведении текст оранжевый */
+.person-card__more { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: color 0.2s var(--ease-out); }
+.person-card__more:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); color: var(--accent); }
+/* «3 причины» — крупнее и заметнее */
+.sk .page .about-reasons .sk-head .t-display-m { font-size: clamp(48px, 5.4vw, 80px); line-height: 1.04; }
+.sk .page .about-reasons .sk-head .site-lede { font-size: 22px; line-height: 32px; }
+/* подвал — такой же остров матового стекла, как меню; стоит в конце страницы и виден, когда до него долистали */
+[data-page] .site-foot { margin: var(--space-9) var(--site-island-gap) var(--site-island-gap); border-radius: var(--radius-xl); overflow: hidden;
+  background: rgba(26, 35, 48, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 28px rgba(0, 0, 0, 0.34); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-page] .site-foot { background: rgba(30, 41, 56, 0.55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+}
+[data-page] .site-foot::before { content: none; }
+[data-page] .site-foot__bar { border-top: 0; background: var(--site-rule-h) top / 100% 1px no-repeat; }
+
+/* окно проекта (9 декабря 2026): то же окно, что у биографий, — заголовок, текст и фото со страницы проекта */
+.bio.proj { width: min(880px, 100%); }
+.proj-title { padding-right: 52px; margin-bottom: var(--space-4); }
+.sk .proj-text p { color: var(--text-secondary); font-size: 18px; line-height: 28px; }
+.proj-text p + p { margin-top: var(--space-3); }
+.proj-pics { margin-top: var(--space-6); display: grid; gap: var(--space-4); }
+.proj-pics--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.proj-pics img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); background: var(--bg-muted); }
+@media (max-width: 734px) { .proj-pics--two { grid-template-columns: minmax(0, 1fr); } }
+.sk .page .proj-title { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; margin: 0 0 var(--space-5); }
+
+/* ================= «Контакты» по центру (9 декабря 2026) =================
+   значки (адрес → телефон → график → почта) — по центру над заголовком; заголовок и текст по центру;
+   четыре карточки — одна, части разделены той же затухающей линией, что и между разделами */
+.contact-signs { position: relative; width: clamp(120px, 11vw, 170px); aspect-ratio: 1; margin: 0 auto var(--space-7); filter: blur(1.5px); pointer-events: none; }
+.contact-signs__halo { position: absolute; inset: -75%; border-radius: 50%; background: radial-gradient(closest-side, rgba(246, 136, 43, 0.24), rgba(246, 136, 43, 0.07) 55%, rgba(246, 136, 43, 0)); }
+.contact-signs__sign { position: absolute; inset: 0; opacity: 0; transform: scale(0); }
+.contact-signs__sign.is-still { opacity: 1; transform: none; }
+.contact-signs__sign svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sk .contact-head { max-width: 960px; }
+.sk .contact-head .site-lede { margin-left: auto; margin-right: auto; }
+.sk .contact-panel { display: block; margin-top: var(--space-9); padding: var(--space-8) var(--space-6); }
+.contact-panel .contact-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); text-align: center; }
+.contact-item { position: relative; display: flex; flex-direction: column; align-items: center; }
+.contact-item + .contact-item::before { content: ""; position: absolute; left: calc(var(--space-8) / -2); top: 0; bottom: 0; width: 1px; background: var(--site-rule-v); pointer-events: none; }
+@media (max-width: 1068px) {
+  .contact-panel .contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-item:nth-child(3)::before { display: none; }
+  .contact-item:nth-child(n+3)::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--space-8) / -2); height: 1px; background: var(--site-rule-h); pointer-events: none; }
+}
+@media (max-width: 734px) {
+  .contact-panel .contact-cards { grid-template-columns: minmax(0, 1fr); }
+  .contact-item + .contact-item::before { display: block; left: 0; right: 0; top: calc(var(--space-8) / -2); bottom: auto; width: auto; height: 1px; background: var(--site-rule-h); }
+  .contact-item::after { display: none; }
+}
+.sk .contact-panel .contact-cards h2 { font-size: 19px; line-height: 24px; }
+/* «Контакты» открываются ровно (9 декабря 2026): на экранах шире 900 px первый экран под меню — значки, заголовок и карточка,
+   по центру по высоте; размеры подстраиваются под высоту окна, чтобы всё помещалось и на невысоких мониторах.
+   Значки больше не размыты — они стоят в странице, а не в фоне */
+.contact-signs { filter: none; }
+@media (min-width: 901px) {
+  .page main > .sk-section.contact-hero:first-child { box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding-top: calc(var(--site-bar-space) + clamp(12px, 3vh, 40px)); padding-bottom: clamp(12px, 3vh, 40px); }
+  .contact-signs { width: clamp(64px, 12vh, 150px); margin-bottom: clamp(12px, 2.6vh, 32px); }
+  .sk .page .contact-head .t-display-l { font-size: clamp(40px, 6.8vh, 64px); line-height: 1.07; }
+  .sk .contact-panel { margin-top: clamp(20px, 5vh, 56px); padding-top: clamp(24px, 4.6vh, 56px); padding-bottom: clamp(24px, 4.6vh, 56px); }
+}
+/* невысокие экраны (ноутбуки): всё компактнее, чтобы значок, заголовок и карточка целиком стояли на первом экране */
+@media (min-width: 901px) and (max-height: 760px) {
+  .contact-signs { width: 64px; margin-bottom: 10px; }
+  .sk .page .contact-head .t-display-l { font-size: 38px; }
+  .sk .page .contact-head .site-lede { margin-top: var(--space-2); font-size: 17px; line-height: 25px; }
+  .sk .contact-panel { margin-top: 18px; padding-top: 20px; padding-bottom: 20px; }
+  .contact-panel .contact-cards { gap: var(--space-6); }
+  .sk .contact-panel .contact-cards h2 { margin-bottom: var(--space-1); }
+  .contact-panel .contact-cards p + p { margin-top: var(--space-1); }
+  .contact-panel .contact-cards .sk-btn { margin-top: var(--space-2); }
+}
+/* отступ между заголовком и карточкой задаёт только карточка */
+@media (min-width: 901px) {
+  .sk .page .contact-hero .contact-head { margin-bottom: 0; }
+  .sk .page .contact-hero .contact-panel { margin-top: clamp(20px, 5vh, 56px); }
+}
+@media (min-width: 901px) and (max-height: 760px) { .sk .page .contact-hero .contact-panel { margin-top: 18px; } }

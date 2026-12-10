@@ -205,6 +205,7 @@ uz: {
   'ft.copy':'© 2020-2026 | Website create with love Sherikkon Consulting'
 }
 }
+;(function(){const PD={"ru":{"pd.1":"Этот тренинг был организован Ташкентским международным университетом образования для более чем 130 государственных учителей из Ташкента. На тренинге были рассмотрены физические и эмоциональные проблемы, с которыми сталкиваются ученики, а также практические упражнения, которые можно применять на уроках.","pd.2":"Выявление, определение и внедрение основных ценностей в организации.","pd.3":"C июня по август 2021 г. в рамках проекта ПРООН, компания Sherikkon Consulting в сентябре-октябре 2024 года провела серию тренингов для женщин-предпринимательниц, заинтересованных в создании бизнеса в сфере ОВиК (отопление, вентиляция и кондиционирование). 5-дневные тренинги были проведены в 4-х регионах Узбекистана: Ташкентской, Сырдарьинской, Ферганской и Бухарской областях. Программа включала обучение участниц разработке бизнес-плана в сфере ОВиК, разработке маркетингового плана, нахождении поставщиков и подсчёте бюджета для запуска ОВиК бизнеса. Участницы тренинга написали с сдали бизнес-планы в качестве домашнего задания. В тренингах приняли участие около 60 женщин-предпринимательниц из вышеупомянутых регионов. По окончании тренинга участницам были вручены сертификаты.","pd.4":"В рамках проекта ПРООН Sherikkon Consulting в сентябре-октябре 2024 г. провел серию тренингов для предпринимателей из сферы ОВиК (Отопление, Вентиляция и Кондиционирование). Тренинги прошли в 5 регионах Узбекистана: Хорезмской, Бухарской, Сурхандарьинской, Самаркандской и Андижанской областях. Программа включала обучение предпринимателей разработке маркетинговой стратегии, пониманию принципов ценностного предложения, анализу потребностей и ожиданий клиентов, исследованию конкурентов и SWOT-анализу. В тренингах приняли участие около 100 предпринимателей из разных регионов. По окончании тренинга участникам были вручены сертификаты.","pd.5":"В 2018 году в рамках проекта DCFTA (Глубокая и всеобъемлющая зона свободной торговли) Sherikkon Consulting получил возможность провести тренинг для представителей организаций поддержки бизнеса (ОПБ) в г. Кишинёв, Республика Молдова. На тренинге принимали участие сотрудники Торгово-промышленной палаты Молдовы, различных ассоциаций и объединений предпринимателей Молдовы, работающий непосредственно с местными предприятиями. Данное мероприятие было организовано Делегацией Европейского Союза (EUD) в Молдове. Цель проекта заключалась в интеграции Молдовы в систему свободной торговли с государствами Евросоюза. В рамках тренинга представитель Sherikkon Consulting обучал участников элементам международного бизнеса: экспортное планирование продуктов и услуг, поиск партнёров в Европе, контроль качества и стратегия повышения конкурентоспособности товаров и услуг молдавского происхождения.","pd.6":"В рамках проекта Европейского Банка Рекострукции и Развития (ЕБРР), ООО «Sherikkon Consulting» провела серию тренингов по бизнес-планированию для предпринимателей туристического сектора: отельеров, рестораторов, продавцов сувениров, турфирм и гидов. Проект направлен на обучение субъектов малого и среднего бизнеса (МСБ) в Хорезмской области и Каракалпакстане в период с сентября по декабрь 2020 года. Тренинги были разработаны с целью помочь местному туристическому МСБ повысить свою устойчивость во время пандемии COVID-19. Компания обучила 58 владельцев и менеджеров компаний МСБ в вопросах планирования бизнеса, разработки конкурентоспособных туристических продуктов. В ходе тренинга предприниматели узнали о таких инструментах, как ценностное предложение, создание профиля клиента, изучение и анализ конкурентов, создание дополнительных субпродуктов в туризме и узнали, как можно привлечь ещё больше туристов, и почему обслуживание клиентов (сервис) имеет важное значение в гостиничном бизнесе.","pd.7":"ООО “Sherikkon Consulting” успешно провел в 2023-2024 годах серию профессиональных тренингов для администрации и преподавателей образовательных учреждений, фокусируясь на развитии мягких навыков (soft skills) и лидерства. Эти тренинги, организованные в интерактивном формате, позволили участникам не только улучшить коммуникацию и повысить личную продуктивность, но и приобрести важные компетенции, необходимые для эффективной работы в команде. В ходе обучения педагоги и административные работники углубили свои знания в области лидерства, научились управлять конфликтами, разрабатывать стратегии мотивации и формировать доверительную атмосферу внутри образовательных коллективов."},"en":{"pd.1":"This training was hosted by Tashkent International University of Education for over 130 government teachers from Tashkent. It included the physical and emotional challenges students face as well as practical exercises that can be implemented in class.","pd.2":"Identifying, defining and implement core values in the organization.","pd.3":"From June to August 2021, within the framework of the UNDP project, Sherikkon Consulting conducted a series of trainings in September-October 2024 for women entrepreneurs interested in creating a business in the HVAC sector (heating, ventilation, and air conditioning). The 5-day trainings were held in four regions of Uzbekistan: Tashkent, Syrdarya, Fergana, and Bukhara regions. The program included training participants in developing a business plan in the HVAC sector, creating a marketing plan, finding suppliers, and calculating the budget for launching an HVAC business. Training participants wrote and submitted business plans as homework. Approximately 60 women entrepreneurs from the aforementioned regions participated in the trainings. Upon completion of the training, participants were awarded certificates.","pd.4":"Within the framework of the UNDP project Sherikkon Consulting conducted a series of trainings for entrepreneurs from the HVAC (Heating, Ventilation and Air Conditioning) sector in September-October 2024. The trainings were held in 5 regions of Uzbekistan: Khorezm, Bukhara, Surkhandarya, Samarkand and Andijan regions. The program included training of entrepreneurs in marketing strategy development, understanding the principles of value proposition, analysis of customer needs and expectations, competitor research and SWOT analysis. About 100 entrepreneurs from different regions participated in the trainings. At the end of the training, the participants were awarded certificates.","pd.5":"In 2018, as part of the DCFTA (Deep and Comprehensive Free Trade Area) project, Sherikkon Consulting had the opportunity to conduct a training for representatives of Business Support Organizations (BSOs) in Chisinau, Republic of Moldova. The training was attended by the staff of the Moldovan Chamber of Commerce and Industry, various associations and unions of Moldovan entrepreneurs working directly with local enterprises. The event was organized by the European Union Delegation (EUD) in Moldova. The aim of the project was to integrate Moldova into the free trade system with the EU states. During the training, a representative of Sherikkon Consulting taught participants the elements of international business: export planning of products and services, search for partners in Europe, quality control and strategy to increase the competitiveness of goods and services of Moldovan origin.","pd.6":"Within the framework of the European Bank for Reconstruction and Development (EBRD) project, Sherikkon Consulting LLC conducted a series of trainings on business planning for entrepreneurs in the tourism sector: hoteliers, restaurateurs, souvenir sellers, travel agencies and guides. The project aims to train small and medium-sized businesses (SMEs) in Khorezm region and Karakalpakstan from September to December 2020. The trainings were designed to help local tourism SMEs build their resilience during the COVID-19 pandemic. The company trained 58 SME business owners and managers in business planning and developing competitive tourism products. During the training, entrepreneurs learned about tools such as value proposition, creating a customer profile, studying and analyzing competitors, creating additional sub-products in tourism and learned how to attract more tourists and why customer service is important in the hotel business.","pd.7":"Professional development for school administrators and teachers. Through interactive trainings, staff members learn new skills, increase competence and develop closer cooperatioSherikkon Consulting LLC successfully conducted a series of professional trainings for administrators and teachers of educational institutions in 2023-2024, focusing on the development of soft skills and leadership. These trainings, organized in an interactive format, allowed participants not only to improve communication and personal productivity, but also to acquire important competencies necessary for effective teamwork. During the training, teachers and administrators deepened their knowledge of leadership, learned how to manage conflicts, develop motivational strategies and build trust within educational teams.n as a unified organization."},"uz":{"pd.1":"Ushbu trening Toshkent xalqaro ta’lim universiteti tomonidan Toshkent shahridan 130 dan ortiq davlat o’qituvchilari uchun o’tkazildi. Unda talabalar duch keladigan jismoniy va hissiy muammolar hamda sinfda bajarilishi mumkin bo’lgan amaliy mashg’ulotlar mavjud edi.","pd.2":"Tashkilotda asosiy qadriyatlarni aniqlash, belgilash va joriy etish.","pd.3":"2021 yil iyun-avgust oylarida BMTning Dasturiy Kengashi (PROON) loyihasi doirasida Sherikkon Consulting kompaniyasi 2024 yil sentyabr-oktabr oylarida OVOQ (issitish, ventilyatsiya va konditsionerlashtirish) sohasida biznes yaratishga qiziqqan ayol tadbirkorlar uchun treninglar seriyasini oʻtkazdi. 5 kunlik treninglar Oʻzbekistonning 4 ta viloyatida: Toshkent, Sirdaryo, Farg‘ona va Buxoro viloyatlarida oʻtkazildi. Dastur ishtirokchilarga OVOQ sohasida biznes-reja ishlab chiqish, marketing-reja tuzish, yetkazib beruvchilarni topish va OVOQ biznesini boshlash uchun byudjetni hisoblash bo‘yicha taʼlimni oʻz ichiga olgan. Trening ishtirokchilari uy ishi sifatida biznes-rejalarini yozib topshirdilar. Treninglarda yuqorida tilga olingan viloyatlardan taxminan 60 ta ayol tadbirkor qatnashdi. Trening tugagach, ishtirokchilarga sertifikatlar topshirildi.","pd.4":"BMTTD Sherikkon Consulting loyihasi doirasida 2024 yil sentyabr-oktabr oylarida Ovik (isitish, Ventilyatsiya va konditsionerlik) sohasidagi tadbirkorlar uchun bir qator treninglar o’tkazdi. Treninglar O’zbekistonning 5 mintaqasida: Xorazm, Buxoro, Surxondaryo, Samarqand va Andijon viloyatlarida o’tkazildi. Dastur tadbirkorlarga marketing strategiyasini ishlab chiqish, qiymat taklifi tamoyillarini tushunish, mijozlarning ehtiyojlari va umidlarini tahlil qilish, raqobatchilarni o’rganish va SWOT tahlilini o’rgatishni o’z ichiga olgan. Treninglarda turli mintaqalardan 100 ga yaqin tadbirkor ishtirok etdi. Trening yakunida ishtirokchilarga sertifikatlar topshirildi.","pd.5":"2018 yilda Dcfta (chuqur va keng qamrovli erkin savdo zonasi) loyihasi doirasida Shurikon Consulting kompaniyasi biznesni qo’llab-quvvatlash tashkilotlari (opb) vakillari uchun trening o’tkazish imkoniyatiga ega bo’ldi. Treningda Moldova savdo-sanoat palatasi, Moldova tadbirkorlarining turli uyushmalari va birlashmalari xodimlari ishtirok etdilar. Ushbu tadbir Yevropa Ittifoqi (EUD) ning Moldovadagi delegatsiyasi tomonidan tashkil etilgan. Loyihaning maqsadi Moldovani Yevropa Ittifoqi davlatlari bilan erkin savdo tizimiga integratsiya qilish edi. Trening doirasida Sharkskin Consulting vakili ishtirokchilarga xalqaro biznes elementlarini o’rgatdi: mahsulot va xizmatlarni eksport qilishni rejalashtirish, Evropada sheriklarni qidirish, sifatni nazorat qilish va Moldovadan kelib chiqqan tovarlar va xizmatlarning raqobatbardoshligini oshirish strategiyasi.","pd.6":"Evropa tiklanish va taraqqiyot banki (YETTB) loyihasi doirasida Sherikkon Consulting MCHJ turizm sohasidagi tadbirkorlar: mehmonxonachilar, restavratorlar, esdalik sovg’alari sotuvchilari, sayyohlik agentliklari va gidlar uchun biznesni rejalashtirish bo’yicha bir qator treninglar o’tkazdi. Loyiha 2020 yil sentyabr-dekabr oylarida Xorazm viloyati va Qoraqalpog’istonda kichik va O’rta biznesni (ko’k) o’qitishni maqsad qilgan. Treninglar mahalliy turizm ko’b sub’ektlariga covid-19 pandemiyasi davrida chidamliligini oshirishga yordam berish uchun ishlab chiqilgan. Kompaniya 58 nafar ko’k biznes egalari va menejerlarini biznesni rejalashtirish va raqobatbardosh turizm mahsulotlarini ishlab chiqish bo’yicha o’qitdi. Trening davomida tadbirkorlar qiymat taklifi, mijozlar profilini yaratish, raqobatchilarni o’rganish va tahlil qilish, turizmda qo’shimcha kichik mahsulotlar yaratish kabi vositalar haqida bilib oldilar va ko’proq sayyohlarni jalb qilishni va mehmonxona biznesida mijozlarga xizmat ko’rsatish nima uchun muhimligini bilib oldilar.","pd.7":"“Shurikon Consulting” MCHJ 2023-2024 yillarda ta’lim muassasalari ma’muriyati va o’qituvchilari uchun yumshoq ko’nikmalar (yumshoq ko’nikmalar) va etakchilikni rivojlantirishga qaratilgan bir qator professional treninglar o’tkazdi. Interaktiv formatda tashkil etilgan ushbu treninglar ishtirokchilarga nafaqat muloqotni yaxshilash va shaxsiy mahsuldorlikni oshirish, balki jamoada samarali ishlash uchun zarur bo’lgan muhim vakolatlarga ega bo’lish imkonini berdi. Trening davomida o’qituvchilar va ma’muriy xodimlar etakchilik sohasidagi bilimlarini chuqurlashtirdilar, nizolarni boshqarishni, motivatsiya strategiyasini ishlab chiqishni va ta’lim jamoalari ichida ishonchli muhitni shakllantirishni o’rgandilar."}};for(const l in PD)Object.assign(I18N[l],PD[l]);const M={en:[5,7,6],uz:[7,6,5]};for(const l in M){const d=I18N[l],t=M[l].map(i=>d["pr."+i]);[5,6,7].forEach((k,j)=>{d["pr."+k]=t[j]})}})();
 let lang = 'ru';
 const LANG_TAG = { ru:'ru', en:'en', uz:'uz-Latn' };
 const PAGE = document.body.dataset.page || 'home';
@@ -240,12 +241,96 @@ function pickLang(){
 }
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
 
-/* ================= команда: «Узнать больше о …» раскрывает биографию под карточкой, как на sherikkon.uz ================= */
-$$('.person-card__more').forEach(btn => btn.addEventListener('click', () => {
-  const open = btn.getAttribute('aria-expanded') !== 'true';
-  btn.setAttribute('aria-expanded', String(open));
-  document.getElementById(btn.getAttribute('aria-controls')).hidden = !open;
-}));
+/* ================= команда: «Узнать больше о …» открывает биографию во всплывающем окне (как на прежней странице) =================
+   Окно одно на страницу. Фото, имя, должность и текст берутся из карточки (её список скрыт и переводится вместе со страницей).
+   Окно вырастает из нажатой карточки; закрывается крестиком, щелчком мимо окна и Esc; фокус остаётся внутри окна. */
+(function teamBio(){
+  const layer = $('#bioLayer'); if (!layer) return;
+  const box = $('.bio', layer);
+  let opener = null, closeT = 0;
+  function open(card, btn){
+    const img = $('.person-card__photo img', card);
+    $('#bioImg').src = img.currentSrc || img.src;
+    $('#bioName').textContent = $('.person-card__name h3', card).textContent;
+    $('#bioRole').textContent = $('.person-card__name p', card).textContent;
+    const dl = $('.person-card__bio', card).cloneNode(true);
+    dl.hidden = false; dl.removeAttribute('id');
+    $('#bioBody').replaceChildren(dl);
+    const r = card.getBoundingClientRect();
+    box.style.setProperty('--ox', Math.round(r.left + r.width / 2 - innerWidth / 2) + 'px');
+    box.style.setProperty('--oy', Math.round(r.top + r.height / 2 - innerHeight / 2) + 'px');
+    clearTimeout(closeT);
+    layer.hidden = false; layer.classList.remove('open');
+    layer.offsetWidth;
+    layer.classList.add('open');
+    document.documentElement.classList.add('bio-on');
+    opener = btn;
+    $('.bio-x', layer).focus({ preventScroll: true });
+  }
+  function close(){
+    if (layer.hidden) return;
+    layer.classList.remove('open');
+    document.documentElement.classList.remove('bio-on');
+    if (opener) opener.focus({ preventScroll: true });
+    closeT = setTimeout(() => { layer.hidden = true; }, 420);
+  }
+  $$('.person-card').forEach(card => { const btn = $('.person-card__more', card); btn.addEventListener('click', () => open(card, btn)); });
+  $$('[data-close]', layer).forEach(el => el.addEventListener('click', close));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  layer.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button, a[href]', layer);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+})();
+
+/* ================= проекты: «Узнать подробнее» открывает окно проекта, а не старый сайт (9 декабря 2026) =================
+   Заголовок и текст берутся из карточки (текст скрыт в ней и переводится вместе со страницей), фото — из data-pics кнопки.
+   Окно то же, что у биографий: вырастает из карточки, закрывается крестиком, щелчком мимо и Esc, фокус не выходит из окна. */
+(function projDetail(){
+  const layer = $('#projLayer'); if (!layer) return;
+  const box = $('.bio', layer);
+  let opener = null, closeT = 0;
+  function open(card, btn){
+    $('#projTitle').textContent = $('.site-title', card).textContent;
+    $('#projText').replaceChildren(...$('.site-project__text', card).textContent.split(/\n\s*\n/).map(s => {
+      const p = document.createElement('p'); p.textContent = s; return p; }));
+    const pics = btn.dataset.pics.split(' ');
+    const holder = $('#projPics');
+    holder.className = 'proj-pics' + (pics.length > 1 ? ' proj-pics--two' : '');
+    holder.replaceChildren(...pics.map(f => { const i = new Image(800, 450); i.src = 'assets/img/' + f; i.alt = ''; i.decoding = 'async'; return i; }));
+    const r = card.getBoundingClientRect();
+    box.style.setProperty('--ox', Math.round(r.left + r.width / 2 - innerWidth / 2) + 'px');
+    box.style.setProperty('--oy', Math.round(r.top + r.height / 2 - innerHeight / 2) + 'px');
+    box.scrollTop = 0;
+    clearTimeout(closeT);
+    layer.hidden = false; layer.classList.remove('open');
+    layer.offsetWidth;
+    layer.classList.add('open');
+    document.documentElement.classList.add('bio-on');
+    opener = btn;
+    $('.bio-x', layer).focus({ preventScroll: true });
+  }
+  function close(){
+    if (layer.hidden) return;
+    layer.classList.remove('open');
+    document.documentElement.classList.remove('bio-on');
+    if (opener) opener.focus({ preventScroll: true });
+    closeT = setTimeout(() => { layer.hidden = true; }, 420);
+  }
+  $$('.site-project').forEach(card => { const btn = $('.site-project__more', card); if (btn) btn.addEventListener('click', () => open(card, btn)); });
+  $$('[data-close]', layer).forEach(el => el.addEventListener('click', close));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  layer.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button, a[href]', layer);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+})();
 
 /* ================= заявка: пока письмо на info@ (обработчик формы — позже). На главной две формы, как на оригинале ================= */
 $$('form.lead-form').forEach(form => form.addEventListener('submit', e => {
@@ -696,33 +781,26 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     { duration: 2400, iterations: Infinity, easing: 'cubic-bezier(.16,1,.3,1)' });
 })();
 
-/* ================= живой фон «Контакты»: «Обращение → новый уровень» =================
-   По заголовку страницы: «Давайте обсудим, как вывести ваш бизнес на новый уровень!» — в языке графика главной
-   (сетка, синие кольца-отметки, линия с заливкой, оранжевая точка с пульсирующим кольцом).
-   1) обращение: внизу слева появляется клиент (синее кольцо), вверху справа — Sherikkon (оранжевое кольцо);
-      между ними прорисовывается связь, и по ней огоньки бегут туда и обратно — разговор;
-   2) новый уровень: от клиента ступенями поднимается линия, по ней взбирается оранжевая точка, на каждой ступени
-      вспыхивает отметка и проступает пунктир уровня; на верхней ступени точка приходит к Sherikkon, тот отвечает волной.
-   Цикл 16 секунд, потом картина гаснет и начинается сначала (сброс идёт, пока она невидима).
-   Сетка заполняет всё окно (слой slice), картина целиком в окне (слой meet), справа от текста и над карточками.
-   «Уменьшить движение» в системе — картина сразу стоит в финале: ступени пройдены, точка у Sherikkon. */
+/* ================= живой фон «Контакты»: четыре способа связаться (9 декабря 2026, по просьбе клиента) =================
+   По карточкам страницы: адрес → телефон → график работы → почта. По центру над заголовком по очереди появляются крупные
+   оранжевые значки: значок раскрывается из точки с замедлением в конце, стоит, потом плавно сжимается к центру и пропадает,
+   а на его месте раскрывается следующий. За значками — мягкое оранжевое свечение, оно чуть разгорается с каждым новым значком.
+   Цикл 12 секунд (по 3 на значок), без конца. Значки стоят в самой странице (.contact-signs), чтобы всегда быть
+   ровно по центру над заголовком; в закреплённом слое фона остаются сетка и голубое свечение, как на других страницах.
+   Двигаются только масштаб и прозрачность обычных блоков: такие анимации браузер ведёт на видеокарте,
+   основной поток ими не занят — прокрутка остаётся плавной.
+   «Уменьшить движение» в системе — стоит первый значок (адрес), без движения. */
 (function liveContact(){
   if (document.body.dataset.page !== 'contacts') return;
-  const P = 16000;                                   // длина цикла, мс
-  const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
-  const RESET = OUT[1] + 0.01;
-  const A = [930, 500], H = [1300, 200];             // клиент и Sherikkon
-  const CLIMB = [0.44, 0.68];                        // подъём по ступеням
-  // ступени: от клиента вправо, вверх, … до уровня Sherikkon
-  const STAIR = [A, [990, 500], [990, 425], [1070, 425], [1070, 350], [1150, 350], [1150, 275], [1230, 275], [1230, 200], H];
-  const LEVELS = [2, 4, 6, 8];                       // вершины, где начинается новая ступень
-  const seg = STAIR.slice(1).map((p, i) => Math.hypot(p[0] - STAIR[i][0], p[1] - STAIR[i][1]));
-  const LEN = seg.reduce((s, d) => s + d, 0);
-  const cum = [0]; seg.forEach(d => cum.push(cum[cum.length - 1] + d));
-  const atLen = i => CLIMB[0] + (CLIMB[1] - CLIMB[0]) * cum[i] / LEN;   // когда точка проходит вершину i
-  const stair = STAIR.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
-  const TALK = [0.15, 0.21, 0.27, 0.33];             // огоньки разговора: туда, обратно, туда, обратно
-  const TRIP = 0.05;
+  // страница в один экран: всегда открывается сверху, а не там, где её прокрутили в прошлый раз (решение клиента 9 декабря 2026)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) scrollTo(0, 0);
+  const SLOT = 3000, P = SLOT * 4;                   // по 3 с на значок, цикл 12 с
+  const ICONS = [
+    '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',                     // адрес
+    '<path d="M5 3.5h3.2l1.6 4.2-2.1 1.3a11 11 0 0 0 5.3 5.3l1.3-2.1 4.2 1.6V17a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 3 5.7a2 2 0 0 1 2-2.2z"/>', // телефон
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',                                                               // график работы
+    '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.4v4.6a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.5 7"/>'];                     // почта (@)
   let grid = '';
   for (let x = 60; x < 1440; x += 60) grid += 'M' + x + ' 0V900';
   for (let y = 60; y < 900; y += 60) grid += 'M0 ' + y + 'H1440';
@@ -731,119 +809,35 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   wrap.setAttribute('aria-hidden', 'true');
   wrap.innerHTML =
     '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">' +
-    '<defs>' +
-      '<radialGradient id="cGlow" cx="0.75" cy="0.4" r="0.6"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".12"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient>' +
-    '</defs>' +
+    '<defs><radialGradient id="cGlow" cx="0.5" cy="0.3" r="0.6"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".1"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></radialGradient></defs>' +
     '<rect width="1440" height="900" fill="url(#cGlow)"/>' +
     '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
-    '</svg><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet" focusable="false">' +
-    '<defs>' +
-      '<linearGradient id="cArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA9E6" stop-opacity=".16"/><stop offset="1" stop-color="#5AA9E6" stop-opacity="0"/></linearGradient>' +
-      '<clipPath id="cReveal"><rect class="site-live__sweep" width="' + H[0] + '" height="900"/></clipPath>' +
-      '<radialGradient id="cHub"><stop offset="0" stop-color="#F6882B" stop-opacity=".22"/><stop offset="1" stop-color="#F6882B" stop-opacity="0"/></radialGradient>' +
-    '</defs>' +
-    '<g class="site-live__scene">' +
-      '<circle class="site-live__glow" cx="' + H[0] + '" cy="' + H[1] + '" r="170" fill="url(#cHub)"/>' +
-      '<path d="M' + (A[0] - 40) + ' ' + A[1] + 'H' + (H[0] + 50) + '" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="1.5"/>' +
-      // уровни: пунктир от каждой ступени вправо — «новый уровень»
-      '<g class="site-live__levels" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="6 8">' +
-        LEVELS.map(i => '<path d="M' + STAIR[i][0] + ' ' + STAIR[i][1] + 'H' + (H[0] + 50) + '"/>').join('') +
-      '</g>' +
-      '<path class="site-live__area" d="' + stair + ' V' + A[1] + ' Z" fill="url(#cArea)" clip-path="url(#cReveal)"/>' +
-      // связь-разговор между клиентом и Sherikkon
-      '<path class="site-live__talk" d="M' + A[0] + ' ' + A[1] + 'L' + H[0] + ' ' + H[1] + '" stroke="#5AA9E6" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" fill="none" opacity="0"/>' +
-      '<g class="site-live__pulses">' + TALK.map((_, i) => '<circle r="4" fill="' + (i % 2 ? '#F6882B' : '#EEF1F5') + '" opacity="0"/>').join('') + '</g>' +
-      // ступени роста
-      '<path class="site-live__stair" d="' + stair + '" stroke="#5AA9E6" stroke-opacity=".12" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<path class="site-live__stair" d="' + stair + '" stroke="#5AA9E6" stroke-opacity=".75" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<g class="site-live__dots" fill="#1A2330" stroke="#5AA9E6" stroke-width="2.5">' +
-        LEVELS.slice(0, -1).map(i => '<circle cx="' + STAIR[i][0] + '" cy="' + STAIR[i][1] + '" r="5"/>').join('') +
-      '</g>' +
-      // клиент
-      '<circle class="site-live__node site-live__client" cx="' + A[0] + '" cy="' + A[1] + '" r="8" fill="#1A2330" stroke="#5AA9E6" stroke-width="3"/>' +
-      // Sherikkon: оранжевое кольцо, волна-ответ, постоянная пульсация
-      '<g class="site-live__hub">' +
-        '<circle class="site-live__ring site-live__answer" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="none" stroke="#F6882B" stroke-width="2" opacity="0"/>' +
-        '<circle class="site-live__ring site-live__beat" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="none" stroke="#F6882B" stroke-width="2"/>' +
-        '<circle class="site-live__node" cx="' + H[0] + '" cy="' + H[1] + '" r="13" fill="#1A2330" stroke="#F6882B" stroke-width="3"/>' +
-      '</g>' +
-      // оранжевая точка — бизнес клиента; в финале стоит в центре кольца Sherikkon
-      '<circle class="site-live__climber" cx="' + H[0] + '" cy="' + H[1] + '" r="6" fill="#F6882B"/>' +
-    '</g>' +
     '</svg>';
   document.body.prepend(wrap);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !wrap.animate) return;   // без движения: финал
+  const holder = document.querySelector('.contact-signs'); if (!holder) return;
+  holder.innerHTML = '<div class="contact-signs__halo"></div>' + ICONS.map(d =>
+    '<div class="contact-signs__sign"><svg viewBox="0 0 24 24" fill="none" stroke="#F6882B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + d + '</svg></div>').join('');
+  const signs = holder.querySelectorAll('.contact-signs__sign');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !holder.animate) { signs[0].classList.add('is-still'); return; }
 
-  const run = (el, frames, opt) => el.animate(frames, Object.assign({ duration: P, iterations: Infinity }, opt));
-  const pop = (el, t, big) => run(el, [
-    { offset: 0, transform: 'scale(0)' }, { offset: t, transform: 'scale(0)' },
-    { offset: t + 0.012, transform: 'scale(' + big + ')' }, { offset: t + 0.03, transform: 'scale(1)' },
-    { offset: RESET, transform: 'scale(1)' }, { offset: RESET + 0.001, transform: 'scale(0)' }, { offset: 1, transform: 'scale(0)' }]);
-  const fadeIn = (el, t, span) => run(el, [
-    { offset: 0, opacity: 0 }, { offset: t, opacity: 0 }, { offset: t + span, opacity: 1 },
-    { offset: RESET, opacity: 1 }, { offset: RESET + 0.001, opacity: 0 }, { offset: 1, opacity: 0 }]);
-
-  // вся картина гаснет в конце и остаётся невидимой, пока её части возвращаются в начало
-  run(wrap.querySelector('.site-live__scene'), [
-    { offset: 0, opacity: 1 }, { offset: OUT[0], opacity: 1 }, { offset: OUT[1], opacity: 0 },
-    { offset: 0.99, opacity: 0 }, { offset: 1, opacity: 1 }]);
-  // 1) обращение: клиент и Sherikkon появляются, между ними прорисовывается связь
-  pop(wrap.querySelector('.site-live__client'), 0.03, 1.6);
-  wrap.querySelectorAll('.site-live__hub .site-live__node').forEach(c => pop(c, 0.06, 1.4));
-  fadeIn(wrap.querySelector('.site-live__glow'), 0.06, 0.06);
-  wrap.querySelector('.site-live__beat').animate(
-    [{ transform: 'scale(1)', opacity: 0.7 }, { transform: 'scale(2.6)', opacity: 0 }],
-    { duration: 2400, iterations: Infinity, easing: 'cubic-bezier(.16,1,.3,1)' });
-  const talk = wrap.querySelector('.site-live__talk');
-  const TL = Math.ceil(Math.hypot(H[0] - A[0], H[1] - A[1])) + 2;
-  talk.style.strokeDasharray = TL + ' ' + TL;
-  run(talk, [
-    { offset: 0, strokeDashoffset: TL, opacity: 1 }, { offset: 0.09, strokeDashoffset: TL, opacity: 1, easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: 0.14, strokeDashoffset: 0, opacity: 1 }, { offset: CLIMB[0], strokeDashoffset: 0, opacity: 1 },
-    { offset: CLIMB[0] + 0.08, strokeDashoffset: 0, opacity: 0 }, { offset: RESET, strokeDashoffset: 0, opacity: 0 },
-    { offset: RESET + 0.001, strokeDashoffset: TL, opacity: 0 }, { offset: 1, strokeDashoffset: TL, opacity: 1 }]);
-  //    разговор: огоньки туда (светлый) и обратно (оранжевый); кто получил — тот вспыхивает
-  wrap.querySelectorAll('.site-live__pulses circle').forEach((c, i) => {
-    const from = i % 2 ? H : A, to = i % 2 ? A : H, s = TALK[i];
-    const a = 'translate(' + from[0] + 'px,' + from[1] + 'px)', b = 'translate(' + to[0] + 'px,' + to[1] + 'px)';
-    run(c, [
-      { offset: 0, transform: a, opacity: 0 }, { offset: s, transform: a, opacity: 0, easing: 'cubic-bezier(.45,0,.55,1)' },
-      { offset: s + 0.008, opacity: 1 }, { offset: s + TRIP - 0.008, opacity: 1 },
-      { offset: s + TRIP, transform: b, opacity: 0 }, { offset: 1, transform: b, opacity: 0 }]);
+  const GROW = 0.075, HOLD = 0.19, END = 0.25;       // доли цикла внутри «слота» значка: раскрытие 0,9 с, стоит, сжатие 0,7 с
+  const OUT = 'cubic-bezier(.16,1,.3,1)';            // раскрытие: быстро, с замедлением в конце
+  const IN = 'cubic-bezier(.55,0,.8,.25)';           // сжатие к центру: плавно разгоняется
+  signs.forEach((el, i) => {
+    const s = i * END;
+    el.animate([
+      { offset: 0, transform: 'scale(0)', opacity: 0 },
+      { offset: s, transform: 'scale(0)', opacity: 0, easing: OUT },
+      { offset: s + GROW, transform: 'scale(1)', opacity: 1 },
+      { offset: s + HOLD, transform: 'scale(1)', opacity: 1, easing: IN },
+      { offset: s + END, transform: 'scale(0)', opacity: 0 },
+      { offset: 1, transform: 'scale(0)', opacity: 0 }], { duration: P, iterations: Infinity });
   });
-  const blink = (el, times) => run(el, [{ offset: 0, transform: 'scale(1)' }].concat(...times.map(t => [
-    { offset: t, transform: 'scale(1)' }, { offset: t + 0.008, transform: 'scale(1.35)' }, { offset: t + 0.025, transform: 'scale(1)' }]),
-    [{ offset: 1, transform: 'scale(1)' }]), { composite: 'add' });
-  blink(wrap.querySelector('.site-live__client'), [TALK[1] + TRIP, TALK[3] + TRIP]);
-  wrap.querySelectorAll('.site-live__hub .site-live__node').forEach(c => blink(c, [TALK[0] + TRIP, TALK[2] + TRIP]));
-  // 2) новый уровень: ступени прорисовываются, оранжевая точка взбирается по ним
-  wrap.querySelectorAll('.site-live__stair').forEach(p => {
-    const L = Math.ceil(LEN) + 2;
-    p.style.strokeDasharray = L + ' ' + L;
-    run(p, [
-      { offset: 0, strokeDashoffset: L }, { offset: CLIMB[0], strokeDashoffset: L },
-      { offset: CLIMB[1], strokeDashoffset: 0 }, { offset: RESET, strokeDashoffset: 0 },
-      { offset: RESET + 0.001, strokeDashoffset: L }, { offset: 1, strokeDashoffset: L }]);
-  });
-  const tr = p => 'translate(' + (p[0] - H[0]) + 'px,' + (p[1] - H[1]) + 'px)';
-  run(wrap.querySelector('.site-live__climber'), [
-    { offset: 0, transform: tr(A) + ' scale(0)' }, { offset: CLIMB[0] - 0.03, transform: tr(A) + ' scale(0)' },
-    { offset: CLIMB[0] - 0.015, transform: tr(A) + ' scale(1.5)' }]
-    .concat(STAIR.map((p, i) => ({ offset: atLen(i), transform: tr(p) + ' scale(1)' })))
-    .concat([{ offset: RESET, transform: 'translate(0px,0px) scale(1)' }, { offset: RESET + 0.001, transform: tr(A) + ' scale(0)' },
-      { offset: 1, transform: tr(A) + ' scale(0)' }]));
-  wrap.querySelectorAll('.site-live__dots circle').forEach((c, j) => pop(c, atLen(LEVELS[j]), 1.6));
-  wrap.querySelectorAll('.site-live__levels path').forEach((p, j) => fadeIn(p, atLen(LEVELS[j]), 0.05));
-  //    заливка под ступенями открывается ровно вслед за точкой
-  const sx = x => 'scaleX(' + (x / H[0]).toFixed(4) + ')';
-  run(wrap.querySelector('.site-live__sweep'), [{ offset: 0, transform: sx(A[0]) }]
-    .concat(STAIR.map((p, i) => ({ offset: atLen(i), transform: sx(p[0]) })))
-    .concat([{ offset: RESET, transform: sx(H[0]) }, { offset: RESET + 0.001, transform: sx(A[0]) }, { offset: 1, transform: sx(A[0]) }]));
-  //    точка пришла к Sherikkon — ответная волна
-  run(wrap.querySelector('.site-live__answer'), [
-    { offset: 0, transform: 'scale(1)', opacity: 0 }, { offset: CLIMB[1] - 0.001, transform: 'scale(1)', opacity: 0 },
-    { offset: CLIMB[1], transform: 'scale(1)', opacity: 0.9, easing: 'cubic-bezier(.16,1,.3,1)' },
-    { offset: CLIMB[1] + 0.08, transform: 'scale(5)', opacity: 0 }, { offset: 1, transform: 'scale(5)', opacity: 0 }]);
+  holder.querySelector('.contact-signs__halo').animate([
+    { offset: 0, transform: 'scale(.82)', opacity: 0.5, easing: OUT },
+    { offset: GROW / END, transform: 'scale(1)', opacity: 1 },
+    { offset: HOLD / END, transform: 'scale(1)', opacity: 1, easing: IN },
+    { offset: 1, transform: 'scale(.82)', opacity: 0.5 }], { duration: SLOT, iterations: Infinity });
 })();
 
 /* ================= живой фон «Проекты»: «Партнёры → Sherikkon → сферы, семь проектов» =================
@@ -1039,69 +1033,26 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   }));
 })();
 
-/* ================= жидкое стекло меню =================
-   Как толстый край стекла: середина блока чистая, а к краям то, что под ним, растягивается
-   (у самой кромки примерно в 1,4 раза), при этом прямые линии остаются прямыми — ничего не гнётся дугами.
-   Поверх — матовость: размытие около 5px. Без радуги: одна копия фона.
-   Как: SVG-фильтр в backdrop-filter. feDisplacementMap сдвигает каждую точку фона по карте смещения.
-   Карту рисуем под точный размер каждого блока (одинаковые по размеру блоки делят одну карту) и обновляем,
-   когда блок меняет размер. Сдвиг по горизонтали зависит только от расстояния до левого/правого края,
-   по вертикали — только до верхнего/нижнего: в полосе у кромки точка берётся ближе к середине на LIFT·t²
-   (t = 1 у кромки, 0 на границе полосы) — так край «вытягивает» то, что под ним, а линии не искривляются.
-   SVG-фильтры в backdrop-filter умеют только Chromium-браузеры (Chrome, Edge, Яндекс, Opera);
-   в остальных остаётся светлое стекло без искажения (CSS по умолчанию). Ничего не анимируется. */
-(function liquidGlass(){
-  const brands = navigator.userAgentData && navigator.userAgentData.brands;
-  if (!brands || !brands.some(b => /Chromium/.test(b.brand))) return;
-  const EDGE = 80;     // ширина полосы у кромки, где картинка растягивается (px), не больше половины блока
-  const LIFT = 12;     // насколько (px) у самой кромки точка берётся ближе к середине: растяжение у края ≈ 1,4
-  const FROST = 5;     // матовость: радиус размытия (px)
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
-  svg.style.position = 'absolute';
-  document.body.appendChild(svg);
-  const side = $('.side');
-  // band — ширина полосы у кромки по этой оси: не больше половины размера блока, чтобы противоположные края не сходились
-  const pull = (e, s, band) => { if (e >= band) return 0; const t = 1 - e / band; return s * t * t; };
-  const filters = new Map();   // «ширина×высота@плотность» → id фильтра
-  function filterFor(W, H, dpr){
-    const key = W + 'x' + H + '@' + dpr;
-    if (filters.has(key)) return filters.get(key);
-    const id = 'liquidGlass' + filters.size;
-    const MW = Math.round(W * dpr), MH = Math.round(H * dpr);
-    const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH;
-    const ctx = cv.getContext('2d'), im = ctx.createImageData(MW, MH), px = im.data;
-    const col = new Float32Array(MW), row = new Float32Array(MH);
-    const bx = Math.min(EDGE, W / 2), by = Math.min(EDGE, H / 2);
-    for (let i = 0; i < MW; i++) { const x = (i + 0.5) / dpr; col[i] = x < W / 2 ? pull(x, 1, bx) : pull(W - x, -1, bx); }
-    for (let j = 0; j < MH; j++) { const y = (j + 0.5) / dpr; row[j] = y < H / 2 ? pull(y, 1, by) : pull(H - y, -1, by); }
-    for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
-      const k = (j * MW + i) * 4;
-      px[k] = Math.round(128 + col[i] * 127); px[k + 1] = Math.round(128 + row[j] * 127); px[k + 2] = 128; px[k + 3] = 255;
-    }
-    ctx.putImageData(im, 0, 0);
-    const f = document.createElementNS(NS, 'filter');
-    f.id = id;
-    for (const [a, v] of [['filterUnits', 'userSpaceOnUse'], ['primitiveUnits', 'userSpaceOnUse'], ['color-interpolation-filters', 'sRGB'], ['x', 0], ['y', 0], ['width', W], ['height', H]]) f.setAttribute(a, v);
-    f.innerHTML = '<feImage preserveAspectRatio="none" result="map" x="0" y="0" width="' + W + '" height="' + H + '" href="' + cv.toDataURL() + '"/>' +
-      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + LIFT * 2 + '" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
-      (FROST ? '<feGaussianBlur in="bent" stdDeviation="' + FROST + '"/>' : '');
-    svg.appendChild(f);
-    filters.set(key, id);
-    return id;
+/* ================= «Оставить заявку» → карточка заявки встаёт посередине окна =================
+   Раньше браузер просто прыгал к якорю, и карточка прилипала к меню. Теперь она встаёт по центру свободной части окна
+   (под меню); если карточка выше этой части — её верх встаёт сразу под меню. С другой страницы (index.html#leadFields) — так же после загрузки. */
+(function leadJump(){
+  const card = document.querySelector('.home-consult__card'); if (!card) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function go(smooth){
+    const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const r = card.getBoundingClientRect();
+    const top = Math.max(bar, (innerHeight + bar - r.height) / 2);
+    scrollTo({ top: Math.max(0, scrollY + r.top - top), behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
   }
-  function apply(el){
-    const W = el.offsetWidth, H = el.offsetHeight;
-    if (!W || !H) return;
-    const dpr = el === side ? Math.min(2, devicePixelRatio || 1) : 1;   // меню — в плотности экрана, карточкам хватает обычной
-    const v = 'url(#' + filterFor(W, H, dpr) + ')';
-    if (el.style.backdropFilter !== v) { el.style.backdropFilter = v; el.style.webkitBackdropFilter = v; }
-  }
-  const ro = new ResizeObserver(es => es.forEach(e => apply(e.target)));
-  // только меню: на карточках этот фильтр (его считает процессор) ронял прокрутку, у них матовость через CSS-размытие
-  [side].filter(Boolean).forEach(el => { apply(el); ro.observe(el); });
-  document.documentElement.classList.add('lg');
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href="#leadFields"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); go(true);
+    if (location.hash !== '#leadFields') history.pushState(null, '', '#leadFields');
+  });
+  if (location.hash === '#leadFields') { go(false); addEventListener('load', () => go(false), { once: true }); }
+  addEventListener('hashchange', () => { if (location.hash === '#leadFields') go(true); });
 })();
 
 Sherikkon.init(document);
