@@ -206,6 +206,7 @@ uz: {
 }
 }
 ;(function(){const PD={"ru":{"pd.1":"Этот тренинг был организован Ташкентским международным университетом образования для более чем 130 государственных учителей из Ташкента. На тренинге были рассмотрены физические и эмоциональные проблемы, с которыми сталкиваются ученики, а также практические упражнения, которые можно применять на уроках.","pd.2":"Выявление, определение и внедрение основных ценностей в организации.","pd.3":"C июня по август 2021 г. в рамках проекта ПРООН, компания Sherikkon Consulting в сентябре-октябре 2024 года провела серию тренингов для женщин-предпринимательниц, заинтересованных в создании бизнеса в сфере ОВиК (отопление, вентиляция и кондиционирование). 5-дневные тренинги были проведены в 4-х регионах Узбекистана: Ташкентской, Сырдарьинской, Ферганской и Бухарской областях. Программа включала обучение участниц разработке бизнес-плана в сфере ОВиК, разработке маркетингового плана, нахождении поставщиков и подсчёте бюджета для запуска ОВиК бизнеса. Участницы тренинга написали с сдали бизнес-планы в качестве домашнего задания. В тренингах приняли участие около 60 женщин-предпринимательниц из вышеупомянутых регионов. По окончании тренинга участницам были вручены сертификаты.","pd.4":"В рамках проекта ПРООН Sherikkon Consulting в сентябре-октябре 2024 г. провел серию тренингов для предпринимателей из сферы ОВиК (Отопление, Вентиляция и Кондиционирование). Тренинги прошли в 5 регионах Узбекистана: Хорезмской, Бухарской, Сурхандарьинской, Самаркандской и Андижанской областях. Программа включала обучение предпринимателей разработке маркетинговой стратегии, пониманию принципов ценностного предложения, анализу потребностей и ожиданий клиентов, исследованию конкурентов и SWOT-анализу. В тренингах приняли участие около 100 предпринимателей из разных регионов. По окончании тренинга участникам были вручены сертификаты.","pd.5":"В 2018 году в рамках проекта DCFTA (Глубокая и всеобъемлющая зона свободной торговли) Sherikkon Consulting получил возможность провести тренинг для представителей организаций поддержки бизнеса (ОПБ) в г. Кишинёв, Республика Молдова. На тренинге принимали участие сотрудники Торгово-промышленной палаты Молдовы, различных ассоциаций и объединений предпринимателей Молдовы, работающий непосредственно с местными предприятиями. Данное мероприятие было организовано Делегацией Европейского Союза (EUD) в Молдове. Цель проекта заключалась в интеграции Молдовы в систему свободной торговли с государствами Евросоюза. В рамках тренинга представитель Sherikkon Consulting обучал участников элементам международного бизнеса: экспортное планирование продуктов и услуг, поиск партнёров в Европе, контроль качества и стратегия повышения конкурентоспособности товаров и услуг молдавского происхождения.","pd.6":"В рамках проекта Европейского Банка Рекострукции и Развития (ЕБРР), ООО «Sherikkon Consulting» провела серию тренингов по бизнес-планированию для предпринимателей туристического сектора: отельеров, рестораторов, продавцов сувениров, турфирм и гидов. Проект направлен на обучение субъектов малого и среднего бизнеса (МСБ) в Хорезмской области и Каракалпакстане в период с сентября по декабрь 2020 года. Тренинги были разработаны с целью помочь местному туристическому МСБ повысить свою устойчивость во время пандемии COVID-19. Компания обучила 58 владельцев и менеджеров компаний МСБ в вопросах планирования бизнеса, разработки конкурентоспособных туристических продуктов. В ходе тренинга предприниматели узнали о таких инструментах, как ценностное предложение, создание профиля клиента, изучение и анализ конкурентов, создание дополнительных субпродуктов в туризме и узнали, как можно привлечь ещё больше туристов, и почему обслуживание клиентов (сервис) имеет важное значение в гостиничном бизнесе.","pd.7":"ООО “Sherikkon Consulting” успешно провел в 2023-2024 годах серию профессиональных тренингов для администрации и преподавателей образовательных учреждений, фокусируясь на развитии мягких навыков (soft skills) и лидерства. Эти тренинги, организованные в интерактивном формате, позволили участникам не только улучшить коммуникацию и повысить личную продуктивность, но и приобрести важные компетенции, необходимые для эффективной работы в команде. В ходе обучения педагоги и административные работники углубили свои знания в области лидерства, научились управлять конфликтами, разрабатывать стратегии мотивации и формировать доверительную атмосферу внутри образовательных коллективов."},"en":{"pd.1":"This training was hosted by Tashkent International University of Education for over 130 government teachers from Tashkent. It included the physical and emotional challenges students face as well as practical exercises that can be implemented in class.","pd.2":"Identifying, defining and implement core values in the organization.","pd.3":"From June to August 2021, within the framework of the UNDP project, Sherikkon Consulting conducted a series of trainings in September-October 2024 for women entrepreneurs interested in creating a business in the HVAC sector (heating, ventilation, and air conditioning). The 5-day trainings were held in four regions of Uzbekistan: Tashkent, Syrdarya, Fergana, and Bukhara regions. The program included training participants in developing a business plan in the HVAC sector, creating a marketing plan, finding suppliers, and calculating the budget for launching an HVAC business. Training participants wrote and submitted business plans as homework. Approximately 60 women entrepreneurs from the aforementioned regions participated in the trainings. Upon completion of the training, participants were awarded certificates.","pd.4":"Within the framework of the UNDP project Sherikkon Consulting conducted a series of trainings for entrepreneurs from the HVAC (Heating, Ventilation and Air Conditioning) sector in September-October 2024. The trainings were held in 5 regions of Uzbekistan: Khorezm, Bukhara, Surkhandarya, Samarkand and Andijan regions. The program included training of entrepreneurs in marketing strategy development, understanding the principles of value proposition, analysis of customer needs and expectations, competitor research and SWOT analysis. About 100 entrepreneurs from different regions participated in the trainings. At the end of the training, the participants were awarded certificates.","pd.5":"In 2018, as part of the DCFTA (Deep and Comprehensive Free Trade Area) project, Sherikkon Consulting had the opportunity to conduct a training for representatives of Business Support Organizations (BSOs) in Chisinau, Republic of Moldova. The training was attended by the staff of the Moldovan Chamber of Commerce and Industry, various associations and unions of Moldovan entrepreneurs working directly with local enterprises. The event was organized by the European Union Delegation (EUD) in Moldova. The aim of the project was to integrate Moldova into the free trade system with the EU states. During the training, a representative of Sherikkon Consulting taught participants the elements of international business: export planning of products and services, search for partners in Europe, quality control and strategy to increase the competitiveness of goods and services of Moldovan origin.","pd.6":"Within the framework of the European Bank for Reconstruction and Development (EBRD) project, Sherikkon Consulting LLC conducted a series of trainings on business planning for entrepreneurs in the tourism sector: hoteliers, restaurateurs, souvenir sellers, travel agencies and guides. The project aims to train small and medium-sized businesses (SMEs) in Khorezm region and Karakalpakstan from September to December 2020. The trainings were designed to help local tourism SMEs build their resilience during the COVID-19 pandemic. The company trained 58 SME business owners and managers in business planning and developing competitive tourism products. During the training, entrepreneurs learned about tools such as value proposition, creating a customer profile, studying and analyzing competitors, creating additional sub-products in tourism and learned how to attract more tourists and why customer service is important in the hotel business.","pd.7":"Professional development for school administrators and teachers. Through interactive trainings, staff members learn new skills, increase competence and develop closer cooperatioSherikkon Consulting LLC successfully conducted a series of professional trainings for administrators and teachers of educational institutions in 2023-2024, focusing on the development of soft skills and leadership. These trainings, organized in an interactive format, allowed participants not only to improve communication and personal productivity, but also to acquire important competencies necessary for effective teamwork. During the training, teachers and administrators deepened their knowledge of leadership, learned how to manage conflicts, develop motivational strategies and build trust within educational teams.n as a unified organization."},"uz":{"pd.1":"Ushbu trening Toshkent xalqaro ta’lim universiteti tomonidan Toshkent shahridan 130 dan ortiq davlat o’qituvchilari uchun o’tkazildi. Unda talabalar duch keladigan jismoniy va hissiy muammolar hamda sinfda bajarilishi mumkin bo’lgan amaliy mashg’ulotlar mavjud edi.","pd.2":"Tashkilotda asosiy qadriyatlarni aniqlash, belgilash va joriy etish.","pd.3":"2021 yil iyun-avgust oylarida BMTning Dasturiy Kengashi (PROON) loyihasi doirasida Sherikkon Consulting kompaniyasi 2024 yil sentyabr-oktabr oylarida OVOQ (issitish, ventilyatsiya va konditsionerlashtirish) sohasida biznes yaratishga qiziqqan ayol tadbirkorlar uchun treninglar seriyasini oʻtkazdi. 5 kunlik treninglar Oʻzbekistonning 4 ta viloyatida: Toshkent, Sirdaryo, Farg‘ona va Buxoro viloyatlarida oʻtkazildi. Dastur ishtirokchilarga OVOQ sohasida biznes-reja ishlab chiqish, marketing-reja tuzish, yetkazib beruvchilarni topish va OVOQ biznesini boshlash uchun byudjetni hisoblash bo‘yicha taʼlimni oʻz ichiga olgan. Trening ishtirokchilari uy ishi sifatida biznes-rejalarini yozib topshirdilar. Treninglarda yuqorida tilga olingan viloyatlardan taxminan 60 ta ayol tadbirkor qatnashdi. Trening tugagach, ishtirokchilarga sertifikatlar topshirildi.","pd.4":"BMTTD Sherikkon Consulting loyihasi doirasida 2024 yil sentyabr-oktabr oylarida Ovik (isitish, Ventilyatsiya va konditsionerlik) sohasidagi tadbirkorlar uchun bir qator treninglar o’tkazdi. Treninglar O’zbekistonning 5 mintaqasida: Xorazm, Buxoro, Surxondaryo, Samarqand va Andijon viloyatlarida o’tkazildi. Dastur tadbirkorlarga marketing strategiyasini ishlab chiqish, qiymat taklifi tamoyillarini tushunish, mijozlarning ehtiyojlari va umidlarini tahlil qilish, raqobatchilarni o’rganish va SWOT tahlilini o’rgatishni o’z ichiga olgan. Treninglarda turli mintaqalardan 100 ga yaqin tadbirkor ishtirok etdi. Trening yakunida ishtirokchilarga sertifikatlar topshirildi.","pd.5":"2018 yilda Dcfta (chuqur va keng qamrovli erkin savdo zonasi) loyihasi doirasida Shurikon Consulting kompaniyasi biznesni qo’llab-quvvatlash tashkilotlari (opb) vakillari uchun trening o’tkazish imkoniyatiga ega bo’ldi. Treningda Moldova savdo-sanoat palatasi, Moldova tadbirkorlarining turli uyushmalari va birlashmalari xodimlari ishtirok etdilar. Ushbu tadbir Yevropa Ittifoqi (EUD) ning Moldovadagi delegatsiyasi tomonidan tashkil etilgan. Loyihaning maqsadi Moldovani Yevropa Ittifoqi davlatlari bilan erkin savdo tizimiga integratsiya qilish edi. Trening doirasida Sharkskin Consulting vakili ishtirokchilarga xalqaro biznes elementlarini o’rgatdi: mahsulot va xizmatlarni eksport qilishni rejalashtirish, Evropada sheriklarni qidirish, sifatni nazorat qilish va Moldovadan kelib chiqqan tovarlar va xizmatlarning raqobatbardoshligini oshirish strategiyasi.","pd.6":"Evropa tiklanish va taraqqiyot banki (YETTB) loyihasi doirasida Sherikkon Consulting MCHJ turizm sohasidagi tadbirkorlar: mehmonxonachilar, restavratorlar, esdalik sovg’alari sotuvchilari, sayyohlik agentliklari va gidlar uchun biznesni rejalashtirish bo’yicha bir qator treninglar o’tkazdi. Loyiha 2020 yil sentyabr-dekabr oylarida Xorazm viloyati va Qoraqalpog’istonda kichik va O’rta biznesni (ko’k) o’qitishni maqsad qilgan. Treninglar mahalliy turizm ko’b sub’ektlariga covid-19 pandemiyasi davrida chidamliligini oshirishga yordam berish uchun ishlab chiqilgan. Kompaniya 58 nafar ko’k biznes egalari va menejerlarini biznesni rejalashtirish va raqobatbardosh turizm mahsulotlarini ishlab chiqish bo’yicha o’qitdi. Trening davomida tadbirkorlar qiymat taklifi, mijozlar profilini yaratish, raqobatchilarni o’rganish va tahlil qilish, turizmda qo’shimcha kichik mahsulotlar yaratish kabi vositalar haqida bilib oldilar va ko’proq sayyohlarni jalb qilishni va mehmonxona biznesida mijozlarga xizmat ko’rsatish nima uchun muhimligini bilib oldilar.","pd.7":"“Shurikon Consulting” MCHJ 2023-2024 yillarda ta’lim muassasalari ma’muriyati va o’qituvchilari uchun yumshoq ko’nikmalar (yumshoq ko’nikmalar) va etakchilikni rivojlantirishga qaratilgan bir qator professional treninglar o’tkazdi. Interaktiv formatda tashkil etilgan ushbu treninglar ishtirokchilarga nafaqat muloqotni yaxshilash va shaxsiy mahsuldorlikni oshirish, balki jamoada samarali ishlash uchun zarur bo’lgan muhim vakolatlarga ega bo’lish imkonini berdi. Trening davomida o’qituvchilar va ma’muriy xodimlar etakchilik sohasidagi bilimlarini chuqurlashtirdilar, nizolarni boshqarishni, motivatsiya strategiyasini ishlab chiqishni va ta’lim jamoalari ichida ishonchli muhitni shakllantirishni o’rgandilar."}};for(const l in PD)Object.assign(I18N[l],PD[l]);const M={en:[5,7,6],uz:[7,6,5]};for(const l in M){const d=I18N[l],t=M[l].map(i=>d["pr."+i]);[5,6,7].forEach((k,j)=>{d["pr."+k]=t[j]})}})();
+;Object.assign(I18N.ru,{'m.less':'Свернуть'});Object.assign(I18N.en,{'m.less':'Show less'});Object.assign(I18N.uz,{'m.less':'Yig‘ish'});
 let lang = 'ru';
 const LANG_TAG = { ru:'ru', en:'en', uz:'uz-Latn' };
 const PAGE = document.body.dataset.page || 'home';
@@ -231,6 +232,7 @@ function applyLang(l){
   const u = new URL(location.href);
   if (l === 'ru') u.searchParams.delete('lang'); else u.searchParams.set('lang', l);
   try { history.replaceState(null, '', u); } catch(e) {}
+  document.dispatchEvent(new Event('sk:lang'));
 }
 function pickLang(){
   const q = new URL(location.href).searchParams.get('lang');
@@ -1053,6 +1055,133 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   });
   if (location.hash === '#leadFields') { go(false); addEventListener('load', () => go(false), { once: true }); }
   addEventListener('hashchange', () => { if (location.hash === '#leadFields') go(true); });
+})();
+
+/* ================= телефон, до 900 px: своя раскладка, а не сжатый компьютерный вид (просьба клиента 10 декабря 2026) =================
+   1) Меню — шапка с логотипом, звонком и кнопкой «Меню»; по нажатию остров раскрывается вниз: вкладки, языки, «Оставить заявку».
+   2) Длинные тексты показаны первыми строками, остальное — по «Подробнее» (ничего не убрано, только свёрнуто).
+   3) Окна биографий и проектов выезжают снизу, их можно смахнуть вниз. */
+(function mobile(){
+  const MQ = matchMedia('(max-width: 900px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.documentElement;
+
+  // ---- 1) меню ----
+  const side = $('.side'), burger = $('.side__burger');
+  const menuOpen = () => side.classList.contains('is-open');
+  function setMenu(on){
+    side.classList.toggle('is-open', on);
+    burger.setAttribute('aria-expanded', String(on));
+    root.classList.toggle('menu-on', on);
+  }
+  if (side && burger) {
+    burger.addEventListener('click', e => { e.stopPropagation(); setMenu(!menuOpen()); });
+    side.addEventListener('click', e => { if (e.target.closest('a[href]')) setMenu(false); });
+    document.addEventListener('click', e => { if (menuOpen() && !side.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { setMenu(false); burger.focus(); } });
+    MQ.addEventListener('change', () => setMenu(false));
+  }
+
+  // ---- 2) «Подробнее» ----
+  // одиночные тексты: [селектор, сколько строк видно]
+  const SOLO = [
+    ['.site-head--page .site-lede', 5],
+    ['.about-dirs__item .sk-tile__text', 3],
+    ['.about-timeline p', 5],
+    ['[data-page="services"] .sk-container--m .site-lede', 5],
+    ['.home-results__col .sk-tile__text', 3]
+  ];
+  const LIST_KEEP = 4;   // в карточке услуги видны первые 4 темы, остальные — по «Подробнее» вместе с текстом
+  let units = [];
+  const lineH = el => parseFloat(getComputedStyle(el).lineHeight) || 24;
+  function label(u){ u.b.firstChild.textContent = I18N[lang][u.open ? 'm.less' : 'ui.more']; }
+  function cut(el, lines, anim){
+    const h = Math.round(lineH(el) * lines);
+    if (anim && !calm.matches) { el.style.maxHeight = el.scrollHeight + 'px'; el.offsetHeight; }
+    el.style.maxHeight = h + 'px';
+    el.classList.add('m-cut');
+  }
+  function uncut(el){
+    el.classList.remove('m-cut');
+    if (calm.matches) { el.style.maxHeight = 'none'; return; }
+    el.style.maxHeight = el.scrollHeight + 'px';
+    el.addEventListener('transitionend', function done(e){ if (e.target !== el) return; el.removeEventListener('transitionend', done); if (el.classList.contains('m-clip') && !el.classList.contains('m-cut')) el.style.maxHeight = 'none'; });
+  }
+  function toggle(u){
+    u.open = !u.open;
+    u.box.classList.toggle('m-open', u.open);
+    u.b.setAttribute('aria-expanded', String(u.open));
+    label(u);
+    u.texts.forEach(([el, n]) => u.open ? uncut(el) : cut(el, n, true));
+    if (!u.open) {   // свернули длинный текст — возвращаемся к его началу, если оно ушло под меню
+      const top = u.box.getBoundingClientRect().top, bar = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      if (top < bar) scrollTo({ top: scrollY + top - bar, behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+  }
+  function makeBtn(){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'm-more'; b.setAttribute('aria-expanded', 'false');
+    const i = document.createElement('i'); i.setAttribute('aria-hidden', 'true');
+    b.append(document.createElement('span'), i);
+    return b;
+  }
+  function add(box, texts, after){
+    const u = { box, texts, open: false, b: makeBtn() };
+    box.classList.add('m-group');
+    texts.forEach(([el, n]) => { el.classList.add('m-clip'); cut(el, n, false); });
+    after.after(u.b);
+    label(u);
+    u.b.addEventListener('click', () => toggle(u));
+    units.push(u);
+  }
+  function setup(){
+    if (!MQ.matches) return;
+    SOLO.forEach(([sel, n]) => $$(sel).forEach(el => {
+      if (el.closest('[hidden]') || el.classList.contains('m-clip')) return;
+      if (el.scrollHeight <= lineH(el) * (n + 1.5)) return;   // почти помещается — не сворачиваем ради одной строки
+      add(el, [[el, n]], el);
+    }));
+    $$('.svc-block__card').forEach(card => {
+      const p = $('.svc-block__text', card), list = $('.site-checks', card);
+      const texts = p && p.scrollHeight > lineH(p) * 5.5 ? [[p, 4]] : [];
+      if (!texts.length && !(list && list.children.length > LIST_KEEP)) return;
+      add(card, texts, $('.svc-block__list', card) || card.lastElementChild);
+    });
+  }
+  function teardown(){
+    units.forEach(u => {
+      u.b.remove();
+      u.box.classList.remove('m-group', 'm-open');
+      u.texts.forEach(([el]) => { el.classList.remove('m-clip', 'm-cut'); el.style.maxHeight = ''; });
+    });
+    units = [];
+  }
+  const reset = () => { teardown(); setup(); };
+  document.addEventListener('sk:lang', reset);
+  MQ.addEventListener('change', reset);
+  let w = innerWidth, rt = 0;
+  addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = setTimeout(reset, 200); });
+
+  // ---- 3) окна снизу: смахнуть вниз — закрыть ----
+  $$('.bio-layer').forEach(layer => {
+    const box = $('.bio', layer), scrim = $('.bio-scrim', layer);
+    let y0 = null, dy = 0;
+    box.addEventListener('touchstart', e => { if (!MQ.matches || box.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    box.addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0) { box.style.transform = ''; box.style.transition = ''; return; }
+      e.preventDefault();
+      box.style.transition = 'none';
+      box.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: false });
+    box.addEventListener('touchend', () => {
+      if (y0 == null) return;
+      y0 = null;
+      box.style.transition = ''; box.style.transform = '';
+      if (dy > 90) scrim.click();
+    });
+  });
 })();
 
 Sherikkon.init(document);
