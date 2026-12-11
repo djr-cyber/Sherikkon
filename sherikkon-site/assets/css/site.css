@@ -714,7 +714,9 @@ html.bio-on body { overflow: hidden; }
   body.sk .side .side__logo-text small { font-size: 9.5px; line-height: 12px; letter-spacing: 2.75px; }
   body.sk .side .side__phone { grid-area: phone; width: 44px; height: 44px; min-height: 44px; padding: 0; gap: 0; justify-content: center; font-size: 0;
     border-radius: 14px; background: rgba(255, 255, 255, 0.07); }
-  body.sk .side .side__phone svg { width: 20px; height: 20px; }
+  body.sk .side .side__phone { position: relative; }
+  /* трубка — ровно по центру кнопки: вне потока (скрытый номер рядом больше не сдвигает её), плюс поправка на то, что сама трубка в рисунке 24×24 смещена вверх-влево (11 декабря 2026) */
+  body.sk .side .side__phone svg { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(calc(-50% + 1px), calc(-50% + 0.6px)); }
   body.sk .side .side__burger { grid-area: burger; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 6px; padding: 0; border: 0;
     border-radius: 14px; background: rgba(255, 255, 255, 0.07); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .side__burger span, .side__burger span::before, .side__burger span::after { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor;
@@ -752,7 +754,7 @@ html.bio-on body { overflow: hidden; }
 
   /* --- «Подробнее» --- */
   .m-clip { overflow: hidden; transition: max-height 0.45s var(--ease-out); }
-  .m-cut { -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+  .m-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--m-lines, 3); line-clamp: var(--m-lines, 3); }   /* свёрнуто: пара строк и «…» (11 декабря 2026; раньше — затухание) */
   .sk .m-more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 -8px; padding: 0; border: 0; background: none;
     color: var(--accent); font: 600 16px/20px var(--font-sans); letter-spacing: 0.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .m-more i { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform 0.3s var(--ease-out); }
@@ -806,7 +808,7 @@ html.bio-on body { overflow: hidden; }
   .svc-block__list::before { top: -20px; }
   .sk .svc-block__text { margin-top: 12px; }
   .svc-block__card > .m-more { justify-self: start; margin-top: -24px; }
-  .m-group:not(.m-open) .svc-block__list .site-checks li:nth-child(n+5) { display: none; }
+  .m-group:not(.m-open) .svc-block__list { display: none; }   /* свёрнутая карточка услуги — без списка тем, он открывается по «Подробнее» (11 декабря 2026) */
 
   /* --- проекты: компактный список — фото слева, название справа; нажатие на карточку открывает окно проекта --- */
   [data-page="projects"] .sk-section--subtle .sk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -847,4 +849,29 @@ html.bio-on body { overflow: hidden; }
 }
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
   .m-clip, .bio, .side__burger span, .side__burger span::before, .side__burger span::after { transition: none; }
+}
+
+/* ================= главная: первый экран без пустоты сверху (просьба клиента 11 декабря 2026) =================
+   Раньше блок был высотой в окно, текст стоял по центру (на телефоне — у нижнего края), и над заголовком оставалась пустота.
+   Теперь заголовок начинается сразу под меню, следующий блок идёт следом. */
+.page main > .home-hero { min-height: 0; align-items: flex-start; padding-top: calc(var(--site-bar-space) + clamp(40px, 7vh, 88px)); padding-bottom: clamp(56px, 9vh, 112px); }
+@media (max-width: 900px) {
+  .page main > .home-hero { min-height: 0; align-items: flex-start; padding-top: calc(var(--site-bar-space) + 28px); padding-bottom: 48px; }
+}
+
+/* ---------- Телефон: статичный фон (решение клиента 11 декабря 2026) ----------
+   Вместо живых картин — размытый знак Sherikkon на фирменном синем (assets/img/bg-mobile.webp, 6 КБ, размыт заранее, приглушён под белый текст):
+   ничего не анимируется и не размывается в браузере. site.js на узком экране живые картины не строит. */
+@media (max-width: 900px) {
+  body.sk[data-page] { --site-bg: #07375B; }
+  body.sk[data-page]::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
+    background: #07375B url("../img/bg-mobile.webp") center / cover no-repeat;
+  }
+  .site-live { display: none; }   /* если окно сузили уже после загрузки */
+}
+
+/* Телефон: в блоке «Бесплатная консультация» без «Ваша выгода» и её списка — сразу номер и форма (решение клиента 11 декабря 2026) */
+@media (max-width: 900px) {
+  .home-consult__sub, .home-consult__text > .site-checks { display: none; }
 }

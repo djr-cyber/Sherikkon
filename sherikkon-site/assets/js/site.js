@@ -6,6 +6,9 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const DESK = matchMedia('(hover: hover) and (pointer: fine)');   // мышь: телефон копируется; на тач-экране — обычный звонок
+const NARROW = matchMedia('(max-width: 900px)');
+const COPY = () => DESK.matches && !NARROW.matches;   // копируем только на широком экране с мышью; в телефонной вёрстке номер всегда открывает звонилку (решение клиента 11 декабря 2026)
+const PHONE = matchMedia('(max-width: 900px)').matches;   // телефон: фон статичный (размытый знак на синем, рисует CSS), живые картины не строятся (решение клиента 11 декабря 2026)
 
 /* ================= тексты на трёх языках (тексты клиента, без изменений) ================= */
 const I18N = {
@@ -345,7 +348,7 @@ $$('form.lead-form').forEach(form => form.addEventListener('submit', e => {
 
 /* ================= телефоны =================
    Мышью номер копируется: при наведении подсказка «Скопировать», после щелчка — «Номер скопирован».
-   На тач-экране ссылка остаётся обычной tel:, и открывается звонилка с набранным номером. */
+   На тач-экране и в телефонной вёрстке (до 900 px) ссылка остаётся обычной tel:, и открывается звонилка с набранным номером. */
 const tip = document.createElement('div');
 tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');
 document.body.appendChild(tip);
@@ -372,11 +375,11 @@ async function copyText(t){
   let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
   ta.remove(); return ok;
 }
-document.addEventListener('pointerover', e => { const a = telOf(e); if (a && DESK.matches && a !== tipFor) { clearTimeout(tipT); showTip(a, 'tel.copy'); } });
+document.addEventListener('pointerover', e => { const a = telOf(e); if (a && COPY() && a !== tipFor) { clearTimeout(tipT); showTip(a, 'tel.copy'); } });
 document.addEventListener('pointerout', e => { const a = telOf(e); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) hideTip(); });
 document.addEventListener('click', e => {
   const a = telOf(e);
-  if (!a || !DESK.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (!a || !COPY() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   copyText(a.getAttribute('href').slice(4)).then(ok => {
     // копирование запрещено: подсказка показывает сам номер, его можно прочитать и набрать
@@ -398,7 +401,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
    Двигаются только transform и opacity; в спрятанной вкладке браузер анимацию не рисует.
    «Уменьшить движение» в системе — график сразу стоит дорисованным, без анимации. */
 (function liveGrowth(){
-  if (document.body.dataset.page !== 'home') return;   // только главная; у остальных страниц свои сюжеты (liveTeam, liveAudit, liveContact, liveProjects)
+  if (document.body.dataset.page !== 'home' || PHONE) return;   // только главная; у остальных страниц свои сюжеты (liveTeam, liveAudit, liveContact, liveProjects)
   const P = 18000;                                  // длина цикла, мс
   const DRAW = [0.10, 0.50];                        // волна идёт слева направо с 10% по 50% цикла (≈ 7 с)
   const OUT = [0.84, 0.92];                         // гаснет с 84% по 92%
@@ -506,7 +509,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
    6 декабря 2026); знак лежит под текстом первого экрана, поэтому он полупрозрачный, как водяной знак. Двигаются только transform, opacity и штрих линий; в спрятанной вкладке браузер
    анимацию не рисует. «Уменьшить движение» в системе — знак и сеть сразу стоят собранными, без огоньков. */
 (function liveTeam(){
-  if (document.body.dataset.page !== 'about') return;
+  if (document.body.dataset.page !== 'about' || PHONE) return;
   const P = 20000;                                   // длина цикла, мс
   const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
   // знак Sherikkon (assets/logo/sherikkon-mark.svg, 70×40): контуры частей и их цвета как в логотипе
@@ -657,7 +660,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
    Двигаются только transform и opacity; в спрятанной вкладке браузер анимацию не рисует.
    «Уменьшить движение» в системе — картина сразу стоит в финале: ровные столбики и линия роста. */
 (function liveAudit(){
-  if (document.body.dataset.page !== 'services') return;
+  if (document.body.dataset.page !== 'services' || PHONE) return;
   const P = 20000;                                   // длина цикла, мс
   const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
   const SCAN = [0.10, 0.38];                         // сканер идёт слева направо
@@ -815,7 +818,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     '<rect width="1440" height="900" fill="url(#cGlow)"/>' +
     '<path d="' + grid + '" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>' +
     '</svg>';
-  document.body.prepend(wrap);
+  if (!PHONE) document.body.prepend(wrap);
   const holder = document.querySelector('.contact-signs'); if (!holder) return;
   holder.innerHTML = '<div class="contact-signs__halo"></div>' + ICONS.map(d =>
     '<div class="contact-signs__sign"><svg viewBox="0 0 24 24" fill="none" stroke="#F6882B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + d + '</svg></div>').join('');
@@ -857,7 +860,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
    Сетка заполняет всё окно (слой slice); картина увеличена и стоит по центру на весь экран (слой meet), под текстом и карточками.
    «Уменьшить движение» в системе — картина сразу стоит в финале: всё горит, столбики выросли, семь делений. */
 (function liveProjects(){
-  if (document.body.dataset.page !== 'projects') return;
+  if (document.body.dataset.page !== 'projects' || PHONE) return;
   const P = 22000;                                   // длина цикла, мс
   const OUT = [0.86, 0.94];                          // гаснет с 86% по 94%
   const RESET = OUT[1] + 0.01;
@@ -1083,23 +1086,25 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
   }
 
   // ---- 2) «Подробнее» ----
-  // одиночные тексты: [селектор, сколько строк видно]
+  // одиночные тексты: [селектор, сколько строк видно]; свёрнутый текст — пара строк и «…», под ним «Подробнее» (решение клиента 11 декабря 2026)
   const SOLO = [
-    ['.site-head--page .site-lede', 5],
-    ['.about-dirs__item .sk-tile__text', 3],
-    ['.about-timeline p', 5],
-    ['[data-page="services"] .sk-container--m .site-lede', 5],
-    ['.home-results__col .sk-tile__text', 3]
+    ['body:not([data-page="services"]):not([data-page="projects"]) .site-head--page .site-lede', 3],   // вводные абзацы «Услуг» и «Проектов» не сворачиваем — они короткие (решение клиента 11 декабря 2026)
+    ['.about-dirs__item .sk-tile__text', 2],
+    ['.about-timeline p', 3],
+    ['[data-page="services"] .sk-container--m .site-lede', 3],
+    ['.home-results__col .sk-tile__text', 2]
   ];
-  const LIST_KEEP = 4;   // в карточке услуги видны первые 4 темы, остальные — по «Подробнее» вместе с текстом
   let units = [];
   const lineH = el => parseFloat(getComputedStyle(el).lineHeight) || 24;
   function label(u){ u.b.firstChild.textContent = I18N[lang][u.open ? 'm.less' : 'ui.more']; }
   function cut(el, lines, anim){
     const h = Math.round(lineH(el) * lines);
     if (anim && !calm.matches) { el.style.maxHeight = el.scrollHeight + 'px'; el.offsetHeight; }
+    el.style.setProperty('--m-lines', lines);
     el.style.maxHeight = h + 'px';
-    el.classList.add('m-cut');
+    // «…» в конце видимых строк (line-clamp) — после того, как блок досворачивался, иначе текст обрежется раньше, чем сойдётся высота
+    if (!anim || calm.matches) { el.classList.add('m-cut'); return; }
+    el.addEventListener('transitionend', function done(e){ if (e.target !== el) return; el.removeEventListener('transitionend', done); if (el.style.maxHeight === h + 'px') el.classList.add('m-cut'); });
   }
   function uncut(el){
     el.classList.remove('m-cut');
@@ -1143,8 +1148,8 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     }));
     $$('.svc-block__card').forEach(card => {
       const p = $('.svc-block__text', card), list = $('.site-checks', card);
-      const texts = p && p.scrollHeight > lineH(p) * 5.5 ? [[p, 4]] : [];
-      if (!texts.length && !(list && list.children.length > LIST_KEEP)) return;
+      const texts = p && p.scrollHeight > lineH(p) * 4.5 ? [[p, 3]] : [];
+      if (!texts.length && !list) return;   // карточка услуги: название, пара строк описания и «Подробнее»; весь список тем — внутри (решение клиента 11 декабря 2026)
       add(card, texts, $('.svc-block__list', card) || card.lastElementChild);
     });
   }
@@ -1152,7 +1157,7 @@ addEventListener('scroll', () => { if (tipFor) hideTip(); }, { passive: true });
     units.forEach(u => {
       u.b.remove();
       u.box.classList.remove('m-group', 'm-open');
-      u.texts.forEach(([el]) => { el.classList.remove('m-clip', 'm-cut'); el.style.maxHeight = ''; });
+      u.texts.forEach(([el]) => { el.classList.remove('m-clip', 'm-cut'); el.style.maxHeight = ''; el.style.removeProperty('--m-lines'); });
     });
     units = [];
   }
